@@ -531,6 +531,12 @@ export const DATA = {
       example: `# CLI 同等入口\nsmem dream --scope project`
     },
     {
+      id: "cli-init", kind: "CLI", cat: "channels", name: "npx smem-cli / smem init",
+      params: "[--yes] [--dry-run] [--agents auto|all|...] [--claude-mode native|managed] [--no-import] [--scan-dir <目录>]",
+      summary: "全机一键扫描支持的 AI 工具记忆目录，三层反推本地 Git 项目路径，汇总清单回车即可一次性接入全部项目并导入历史记忆。",
+      example: `npx smem-cli\nnpx smem-cli --dry-run\nsmem init --yes`
+    },
+    {
       id: "cli-setup", kind: "CLI", cat: "channels", name: "smem setup",
       params: "[--dry-run] [--agents auto|all|...] [--claude-mode native|managed] [--shared] [--project-rules] [--import|--no-import] [--status] [--remove]",
       summary: "一键探测并接入本机 AI 编程工具，首次修改前自动备份配置；支持预览、状态查看与无损移除。",

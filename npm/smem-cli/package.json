@@ -1,0 +1,50 @@
+{
+  "name": "smem-cli",
+  "version": "2.1.0",
+  "description": "Local-first cross-agent Markdown memory layer for Claude Code, Codex CLI, Cursor, Gemini CLI, Antigravity, OpenCode, Copilot, Windsurf & Cline",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evepupil/SMem.git"
+  },
+  "homepage": "https://smem.chaosyn.com",
+  "bugs": {
+    "url": "https://github.com/evepupil/SMem/issues"
+  },
+  "keywords": [
+    "smem",
+    "mcp",
+    "ai-agent",
+    "memory",
+    "claude-code",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "antigravity",
+    "opencode",
+    "copilot",
+    "windsurf",
+    "cline",
+    "markdown"
+  ],
+  "bin": {
+    "smem": "bin/smem.js",
+    "smem-cli": "bin/smem.js"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "optionalDependencies": {
+    "smem-cli-darwin-arm64": "2.1.0",
+    "smem-cli-darwin-x64": "2.1.0",
+    "smem-cli-linux-arm64": "2.1.0",
+    "smem-cli-linux-x64": "2.1.0",
+    "smem-cli-win32-arm64": "2.1.0",
+    "smem-cli-win32-x64": "2.1.0"
+  }
+}

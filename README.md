@@ -147,9 +147,26 @@ type: project
 
 ## 快速开始
 
-### 1. 安装
+### 1. 一行命令全机初始化（推荐，无需 Go 环境）
 
-#### 方式一：下载预编译二进制（推荐，无需 Go 环境）
+直接通过 `npx` 运行 `smem-cli`，即可在**任意目录**一次性完成：本机原生引擎固化（`~/.smem/bin/`）、主流 AI 编程工具全局接入、自动扫描各工具历史记忆目录并反推本地 Git 项目路径、输出全景汇总表供一键导入：
+
+```sh
+# 交互式全机扫描汇总，回车即可一键接入所有工具并导入全部项目历史记忆
+npx smem-cli
+
+# 先预览全机扫描结果与拟修改配置（不写入任何文件）
+npx smem-cli --dry-run
+
+# 免交互全自动执行推荐勾选项
+npx smem-cli --yes
+
+# 也支持全局安装 smem 命令长期使用
+npm install -g smem-cli
+smem init
+```
+
+#### 备选方式一：下载预编译二进制
 
 前往 [GitHub Releases](https://github.com/evepupil/SMem/releases/latest) 下载对应系统的压缩包（均附带 `checksums.txt` 校验文件）：
 
@@ -181,7 +198,7 @@ Expand-Archive -Path "smem.zip" -DestinationPath "$env:LOCALAPPDATA\Programs\sme
 
 > 若通过浏览器下载 macOS 压缩包后首次运行遇到系统拦截提示，可先执行 `xattr -d com.apple.quarantine $(which smem)` 解除隔离属性。
 
-#### 方式二：从源码编译（需 Go 1.25+）
+#### 备选方式二：从源码编译（需 Go 1.25+）
 
 ```sh
 git clone https://github.com/evepupil/SMem.git
@@ -201,9 +218,22 @@ go build -o bin/smem.exe ./cmd/smem
 
 > 请确保 `smem` 所在目录（如 `$GOPATH/bin`）已加入系统 `PATH`。
 
-### 2. 一键接入本机 AI 编程工具
+### 2. 全机批量初始化与单项目接入
 
-在你的 Git 项目根目录中，建议先用 `--dry-run` 预览配置改动，再正式应用：
+如果你电脑上已经有几十个本地项目与散落在不同工具里的历史记忆，无需逐个进入目录执行命令，直接运行 `smem init`（或 `npx smem-cli`）：
+
+```sh
+# 全机扫描 Claude（含多账号）、Codex、Cursor、Cline 等历史记录，反推真实项目目录并汇总一键导入
+smem init
+
+# 预览全机项目与记忆汇总清单（不落盘）
+smem init --dry-run
+
+# 额外指定代码根目录（如 C:\code 或 ~/code）补齐尚未在 AI 工具中留下记录的 Git 仓库
+smem init --scan-dir ~/code
+```
+
+若只需针对当前所在的单个 Git 仓库调整配置，可使用 `smem setup`：
 
 ```sh
 # 预览即将修改的配置文件（不写入磁盘）
@@ -353,7 +383,8 @@ smem unbind [--json]
 # 个人全局记忆私有 Git 同步（~/.smem/global/）
 smem sync [--remote <私有Git仓库URL>]
 
-# 工具接入、导入与协议入口
+# 工具接入、全机初始化、导入与协议入口
+smem init [--yes] [--dry-run] [--agents ...] [--claude-mode native|managed] [--project-rules] [--no-import] [--scan-dir 目录] [--json]
 smem setup [--dry-run] [--agents ...] [--claude-mode native|managed] [--shared] [--project-rules] [--import | --no-import] [--status] [--remove] [--json]
 smem import --from claude|codex|cline|dir [--path 目录] [--scope project|global] [--dry-run] [--json]
 smem mcp

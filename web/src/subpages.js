@@ -421,23 +421,25 @@ export function renderQuickstart(main) {
       <div class="grid">
         <p class="col-1-3 t-micro">(快速开始)</p>
         <div class="col-5-12">
-          <h1 class="t-h1" tabindex="-1">三分钟安装，一键打通所有 AI 工具。</h1>
-          <p class="t-body" style="margin-top:16px;">需要 Go 1.25+ 环境，纯标准库零依赖编译。跨平台支持 macOS、Linux 与 Windows。</p>
+          <h1 class="t-h1" tabindex="-1">一行 npx，全机项目一次打通。</h1>
+          <p class="t-body" style="margin-top:16px;">无需安装 Go 环境。自动按平台拉取零依赖原生二进制，扫描本机各 AI 工具历史记忆、反推所有本地项目目录并汇总一键导入。</p>
         </div>
 
         <div class="col-1-5" style="margin-top:40px;">
-          <p class="t-micro">(步骤 01 · 编译安装)</p>
-          <h2 class="t-lead" style="margin-top:8px;">获取单文件可执行程序</h2>
-          <p class="t-small" style="margin-top:12px;">安装后请确保 <code class="t-mono">$GOPATH/bin</code> 已加入系统 <code class="t-mono">PATH</code>。</p>
+          <p class="t-micro">(步骤 01 · 一键全机初始化)</p>
+          <h2 class="t-lead" style="margin-top:8px;">通过 npm / npx 零配置启动</h2>
+          <p class="t-small" style="margin-top:12px;">首次运行会自动将原生引擎固化至 <code class="t-mono">~/.smem/bin/</code>，支持 macOS、Linux 与 Windows (x64 / arm64)。</p>
         </div>
         <div class="col-7-12" style="margin-top:40px;">
           <div class="code-header">
-            <span class="t-micro fw-600">从源码安装 (Go 1.25+)</span>
+            <span class="t-micro fw-600">推荐：npx 全机扫描与一键汇总导入</span>
             <button type="button" class="cmd-copy-btn" id="qs-copy-install">复制</button>
           </div>
-          <pre class="code-block" id="qs-install-code">git clone https://github.com/evepupil/SMem.git
-cd SMem
-go install ./cmd/smem</pre>
+          <pre class="code-block" id="qs-install-code"># 在任意目录运行：自动扫描全机 AI 工具记忆、反推项目路径并汇总导入
+npx smem-cli
+
+# 或全局安装 smem 命令长期使用
+npm install -g smem-cli</pre>
         </div>
 
         <div class="col-1-5" style="margin-top:48px;">
