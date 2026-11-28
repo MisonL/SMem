@@ -7,12 +7,12 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 
 const PLATFORM_PACKAGES = {
-  "win32-x64":    { pkg: "smem-cli-win32-x64",    bin: "smem.exe" },
-  "win32-arm64":  { pkg: "smem-cli-win32-arm64",  bin: "smem.exe" },
-  "darwin-arm64": { pkg: "smem-cli-darwin-arm64", bin: "smem" },
-  "darwin-x64":   { pkg: "smem-cli-darwin-x64",   bin: "smem" },
-  "linux-x64":    { pkg: "smem-cli-linux-x64",    bin: "smem" },
-  "linux-arm64":  { pkg: "smem-cli-linux-arm64",  bin: "smem" }
+  "win32-x64":    { pkg: "@evepupil/smem-win32-x64",    bin: "smem.exe" },
+  "win32-arm64":  { pkg: "@evepupil/smem-win32-arm64",  bin: "smem.exe" },
+  "darwin-arm64": { pkg: "@evepupil/smem-darwin-arm64", bin: "smem" },
+  "darwin-x64":   { pkg: "@evepupil/smem-darwin-x64",   bin: "smem" },
+  "linux-x64":    { pkg: "@evepupil/smem-linux-x64",    bin: "smem" },
+  "linux-arm64":  { pkg: "@evepupil/smem-linux-arm64",  bin: "smem" }
 };
 
 function resolveNativeBinary() {
@@ -39,6 +39,7 @@ function resolveNativeBinary() {
   // 2. Sibling directory lookup (monorepo / dist/npm local testing / hoisted node_modules)
   const siblingCandidates = [
     path.resolve(__dirname, "..", "..", target.pkg, "bin", target.bin),
+    path.resolve(__dirname, "..", "..", "..", target.pkg, "bin", target.bin),
     path.resolve(__dirname, "..", "node_modules", target.pkg, "bin", target.bin)
   ];
   for (const cand of siblingCandidates) {

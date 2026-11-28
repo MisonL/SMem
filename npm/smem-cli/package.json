@@ -40,11 +40,11 @@
     "node": ">=16"
   },
   "optionalDependencies": {
-    "smem-cli-darwin-arm64": "2.1.0",
-    "smem-cli-darwin-x64": "2.1.0",
-    "smem-cli-linux-arm64": "2.1.0",
-    "smem-cli-linux-x64": "2.1.0",
-    "smem-cli-win32-arm64": "2.1.0",
-    "smem-cli-win32-x64": "2.1.0"
+    "@evepupil/smem-darwin-arm64": "2.1.0",
+    "@evepupil/smem-darwin-x64": "2.1.0",
+    "@evepupil/smem-linux-arm64": "2.1.0",
+    "@evepupil/smem-linux-x64": "2.1.0",
+    "@evepupil/smem-win32-arm64": "2.1.0",
+    "@evepupil/smem-win32-x64": "2.1.0"
   }
 }

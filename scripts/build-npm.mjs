@@ -17,12 +17,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
 const TARGETS = [
-  { goos: "windows", goarch: "amd64", npmOS: "win32",  npmCPU: "x64",   pkg: "smem-cli-win32-x64",    bin: "smem.exe" },
-  { goos: "windows", goarch: "arm64", npmOS: "win32",  npmCPU: "arm64", pkg: "smem-cli-win32-arm64",  bin: "smem.exe" },
-  { goos: "darwin",  goarch: "arm64", npmOS: "darwin", npmCPU: "arm64", pkg: "smem-cli-darwin-arm64", bin: "smem" },
-  { goos: "darwin",  goarch: "amd64", npmOS: "darwin", npmCPU: "x64",   pkg: "smem-cli-darwin-x64",   bin: "smem" },
-  { goos: "linux",   goarch: "amd64", npmOS: "linux",  npmCPU: "x64",   pkg: "smem-cli-linux-x64",    bin: "smem" },
-  { goos: "linux",   goarch: "arm64", npmOS: "linux",  npmCPU: "arm64", pkg: "smem-cli-linux-arm64",  bin: "smem" }
+  { goos: "windows", goarch: "amd64", npmOS: "win32",  npmCPU: "x64",   pkg: "@evepupil/smem-win32-x64",    bin: "smem.exe" },
+  { goos: "windows", goarch: "arm64", npmOS: "win32",  npmCPU: "arm64", pkg: "@evepupil/smem-win32-arm64",  bin: "smem.exe" },
+  { goos: "darwin",  goarch: "arm64", npmOS: "darwin", npmCPU: "arm64", pkg: "@evepupil/smem-darwin-arm64", bin: "smem" },
+  { goos: "darwin",  goarch: "amd64", npmOS: "darwin", npmCPU: "x64",   pkg: "@evepupil/smem-darwin-x64",   bin: "smem" },
+  { goos: "linux",   goarch: "amd64", npmOS: "linux",  npmCPU: "x64",   pkg: "@evepupil/smem-linux-x64",    bin: "smem" },
+  { goos: "linux",   goarch: "arm64", npmOS: "linux",  npmCPU: "arm64", pkg: "@evepupil/smem-linux-arm64",  bin: "smem" }
 ];
 
 const NPM_REGISTRY = "https://registry.npmjs.org/";
