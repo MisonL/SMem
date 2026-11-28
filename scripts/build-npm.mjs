@@ -25,6 +25,8 @@ const TARGETS = [
   { goos: "linux",   goarch: "arm64", npmOS: "linux",  npmCPU: "arm64", pkg: "smem-cli-linux-arm64",  bin: "smem" }
 ];
 
+const NPM_REGISTRY = "https://registry.npmjs.org/";
+
 function parseArgs(argv) {
   const opts = {
     version: "",
@@ -33,7 +35,8 @@ function parseArgs(argv) {
     compile: false,
     dryRun: false,
     publish: false,
-    tag: "latest"
+    tag: "latest",
+    otp: ""
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -45,6 +48,7 @@ function parseArgs(argv) {
     else if (a === "--stage-dir" && argv[i + 1]) opts.stageDir = path.resolve(REPO_ROOT, argv[++i]);
     else if (a === "--out-dir" && argv[i + 1]) opts.outDir = path.resolve(REPO_ROOT, argv[++i]);
     else if (a === "--tag" && argv[i + 1]) opts.tag = argv[++i];
+    else if (a === "--otp" && argv[i + 1]) opts.otp = argv[++i];
     else throw new Error(`Unknown argument: ${a}`);
   }
   return opts;
@@ -178,9 +182,31 @@ function runNpm(args, cwd) {
   });
 }
 
+function ensureNpmAuthenticated() {
+  try {
+    const user = spawnNpmSync(["whoami", "--registry", NPM_REGISTRY], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"]
+    }).trim();
+    if (user) {
+      console.log(`==> Authenticated with npm as: ${user}`);
+      return;
+    }
+  } catch (_) {
+    // Handled below with clear instructions
+  }
+
+  console.error("\n[发布中断] 当前本机尚未登录 npm 官方源（或登录凭证已过期）。");
+  console.error("说明：未登录状态下向 npm 推送新包时，npm 官方接口会直接返回 404 Not Found。\n");
+  console.error("请按以下两步操作（二进制包刚才已编译就绪，无需再加 --compile 重复编译）：");
+  console.error("  1. npm login --registry https://registry.npmjs.org/");
+  console.error("  2. node scripts/build-npm.mjs --publish\n");
+  process.exit(1);
+}
+
 function isAlreadyPublished(pkgName, version) {
   try {
-    const out = spawnNpmSync(["view", `${pkgName}@${version}`, "version"], {
+    const out = spawnNpmSync(["view", `${pkgName}@${version}`, "version", "--registry", NPM_REGISTRY], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"]
     }).trim();
@@ -191,6 +217,10 @@ function isAlreadyPublished(pkgName, version) {
 }
 
 function verifyOrPublish(version, outDir, opts) {
+  if (opts.publish && !opts.dryRun) {
+    ensureNpmAuthenticated();
+  }
+
   const orderedDirs = [
     ...TARGETS.map(t => ({ name: t.pkg, dir: path.join(outDir, t.pkg) })),
     { name: "smem-cli", dir: path.join(outDir, "smem-cli") }
@@ -211,7 +241,10 @@ function verifyOrPublish(version, outDir, opts) {
         console.log(`==> Skipping ${item.name}@${version} (already published on npm)`);
         continue;
       }
-      const pubArgs = ["publish", "--access", "public", "--tag", distTag];
+      const pubArgs = ["publish", "--access", "public", "--tag", distTag, "--registry", NPM_REGISTRY];
+      if (opts.otp) {
+        pubArgs.push("--otp", opts.otp);
+      }
       if (useProvenance) {
         pubArgs.push("--provenance");
       }
