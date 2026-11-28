@@ -44,13 +44,13 @@ type ImportedItem struct {
 
 // ImportResult summarizes a native memory import run.
 type ImportResult struct {
-	Source     string         `json:"source"`
-	SourceDir  string         `json:"source_dir"`
-	Scope      memdir.Scope   `json:"scope"`
-	DryRun     bool           `json:"dry_run"`
-	Items      []ImportedItem `json:"items"`
-	Imported   int            `json:"imported"`
-	Skipped    int            `json:"skipped"`
+	Source    string         `json:"source"`
+	SourceDir string         `json:"source_dir"`
+	Scope     memdir.Scope   `json:"scope"`
+	DryRun    bool           `json:"dry_run"`
+	Items     []ImportedItem `json:"items"`
+	Imported  int            `json:"imported"`
+	Skipped   int            `json:"skipped"`
 }
 
 // RunImport scans native agent memory directories and migrates clean Markdown entries into SMem.
@@ -61,7 +61,7 @@ func RunImport(store *memdir.Store, opts ImportOptions) (ImportResult, error) {
 	}
 	scope := opts.Scope
 	if scope == "" {
-		if source == "codex" {
+		if isCodexSource(source) {
 			scope = memdir.ScopeGlobal
 		} else {
 			scope = memdir.ScopeProject
@@ -201,7 +201,7 @@ func resolveImportDir(layout workspace.Layout, source, explicitPath string) (str
 			}
 		}
 		return "", fmt.Errorf("未找到当前项目的 Claude Code 原生记忆目录（可传 --path 手动指定）")
-	case "codex":
+	case "codex", "codex-notes":
 		ch := resolveCodexHome(layout.HomeDir)
 		for _, sub := range []string{"memories_v2", "memories"} {
 			cand := filepath.Join(ch, sub)
@@ -210,6 +210,15 @@ func resolveImportDir(layout workspace.Layout, source, explicitPath string) (str
 			}
 		}
 		return "", fmt.Errorf("未在 %s 中找到 Codex 原生记忆目录（memories_v2 或 memories）", ch)
+	case "codex-rollouts":
+		ch := resolveCodexHome(layout.HomeDir)
+		for _, sub := range []string{"memories_v2", "memories"} {
+			cand := filepath.Join(ch, sub, "rollout_summaries")
+			if dirOrFileExists(cand) {
+				return cand, nil
+			}
+		}
+		return "", fmt.Errorf("未在 %s 中找到 Codex rollout_summaries 目录", ch)
 	case "cline":
 		if !layout.InProject {
 			return "", errors.New("导入 Cline memory-bank 需在项目仓库目录内执行，或传 --path")
@@ -238,11 +247,15 @@ func collectMarkdownFiles(root, source string) ([]string, error) {
 				return filepath.SkipDir
 			}
 			// Skip Codex internal skills directory directly under memories root.
-			if source == "codex" && filepath.Dir(p) == filepath.Clean(root) && strings.EqualFold(d.Name(), "skills") {
+			if isCodexSource(source) && filepath.Dir(p) == filepath.Clean(root) && strings.EqualFold(d.Name(), "skills") {
 				return filepath.SkipDir
 			}
-			// For claude/dir/cline stay flat; for codex walk nested extension/notes directories.
-			if p != root && source != "codex" {
+			// codex-notes skips per-session rollout_summaries so durable notes stay clean.
+			if source == "codex-notes" && filepath.Dir(p) == filepath.Clean(root) && strings.EqualFold(d.Name(), "rollout_summaries") {
+				return filepath.SkipDir
+			}
+			// For claude/dir/cline stay flat; for codex variants walk nested directories.
+			if p != root && !isCodexSource(source) {
 				return filepath.SkipDir
 			}
 			return nil
@@ -254,7 +267,7 @@ func collectMarkdownFiles(root, source string) ([]string, error) {
 		if strings.EqualFold(name, memdir.IndexFileName) {
 			return nil
 		}
-		if source == "codex" && isCodexSummaryFile(name) {
+		if isCodexSource(source) && isCodexSummaryFile(name) {
 			return nil
 		}
 		files = append(files, p)
@@ -263,8 +276,73 @@ func collectMarkdownFiles(root, source string) ([]string, error) {
 	return files, err
 }
 
+func isCodexSource(source string) bool {
+	return source == "codex" || source == "codex-notes" || source == "codex-rollouts"
+}
+
 func isCodexSummaryFile(name string) bool {
 	return strings.EqualFold(name, "memory_summary.md") || strings.EqualFold(name, "raw_memories.md")
+}
+
+// CountPendingMarkdown counts total non-empty Markdown entries in sourceDir and how many
+// are not yet present in targetDir (matched by normalized body or lowercased title).
+func CountPendingMarkdown(sourceDir, source, targetDir string) (total int, pending int) {
+	files, err := collectMarkdownFiles(sourceDir, source)
+	if err != nil || len(files) == 0 {
+		return 0, 0
+	}
+
+	existingBodies := make(map[string]bool)
+	existingNames := make(map[string]bool)
+	if strings.TrimSpace(targetDir) != "" {
+		if entries, err := os.ReadDir(targetDir); err == nil {
+			for _, de := range entries {
+				if de.IsDir() || strings.HasPrefix(de.Name(), ".") || !strings.HasSuffix(strings.ToLower(de.Name()), ".md") {
+					continue
+				}
+				if strings.EqualFold(de.Name(), memdir.IndexFileName) {
+					continue
+				}
+				raw, err := os.ReadFile(filepath.Join(targetDir, de.Name()))
+				if err != nil {
+					continue
+				}
+				fm, body, _ := memdir.ParseDocument(raw, de.Name())
+				normBody := normalizeDedupText(guard.StripPrivate(body))
+				if normBody != "" {
+					existingBodies[normBody] = true
+				}
+				normName := normalizeDedupText(fm.Name)
+				if normName != "" {
+					existingNames[normName] = true
+				}
+			}
+		}
+	}
+
+	for _, fullPath := range files {
+		raw, err := os.ReadFile(fullPath)
+		if err != nil {
+			continue
+		}
+		fm, body, _ := memdir.ParseDocument(raw, filepath.Base(fullPath))
+		cleanBody := guard.StripPrivate(body)
+		normBody := normalizeDedupText(cleanBody)
+		if normBody == "" {
+			continue
+		}
+		total++
+		normName := normalizeDedupText(fm.Name)
+		if existingBodies[normBody] || (normName != "" && existingNames[normName]) {
+			continue
+		}
+		pending++
+	}
+	return total, pending
+}
+
+func normalizeDedupText(s string) string {
+	return strings.Join(strings.Fields(strings.ToLower(s)), " ")
 }
 
 // DiscoverImportSources scans only standard default tool memory directories and counts importable entries,

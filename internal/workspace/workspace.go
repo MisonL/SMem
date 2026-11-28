@@ -196,6 +196,12 @@ func CandidateClaudeMemoryDirs(homeDir, repoRoot, mainRepoRoot string) []string 
 	return out
 }
 
+// SanitizeClaudeSlug converts a filesystem path into Claude Code's project directory slug,
+// replacing path separators, colons, dots, spaces, and non-alphanumeric characters with hyphens.
+func SanitizeClaudeSlug(p string) string {
+	return sanitizeClaudeProjectSlug(p)
+}
+
 func sanitizeClaudeProjectSlug(p string) string {
 	clean := filepath.Clean(p)
 	var b strings.Builder

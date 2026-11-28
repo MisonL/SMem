@@ -19,11 +19,13 @@ import (
 )
 
 // Version is injected at release build time via -ldflags; defaults to the current dev baseline.
-var Version = "2.0.0"
+var Version = "2.1.0"
 
 const usageText = `smem · 通用 AI 编程 Agent 统一记忆底座（Claude Code 原生格式兼容）
 
 用法:
+  smem init [--yes] [--dry-run] [--agents auto|all|...] [--claude-mode native|managed]
+            [--project-rules] [--no-import] [--scan-dir <目录>] [--json]
   smem setup [--dry-run] [--agents auto|antigravity,claude,codex,cursor,gemini,opencode,copilot,windsurf,cline]
              [--claude-mode native|managed] [--shared] [--project-rules]
              [--import | --no-import] [--status] [--remove]
@@ -48,6 +50,9 @@ const usageText = `smem · 通用 AI 编程 Agent 统一记忆底座（Claude Co
 // Run executes a SMem CLI command against layout using the provided stdio streams.
 func Run(args []string, layout workspace.Layout, in io.Reader, out, errOut io.Writer) error {
 	if len(args) == 0 {
+		if os.Getenv("SMEM_NPX") == "1" {
+			return runInit(nil, layout, in, out, errOut)
+		}
 		_, _ = fmt.Fprint(out, usageText)
 		return nil
 	}
@@ -61,6 +66,8 @@ func Run(args []string, layout workspace.Layout, in io.Reader, out, errOut io.Wr
 	case "version", "-v", "--version":
 		_, _ = fmt.Fprintf(out, "smem v%s\n", Version)
 		return nil
+	case "init":
+		return runInit(args[1:], layout, in, out, errOut)
 	case "setup":
 		return runSetup(args[1:], layout, in, out, errOut)
 	case "index":
@@ -92,6 +99,9 @@ func Run(args []string, layout workspace.Layout, in io.Reader, out, errOut io.Wr
 	case "hook":
 		return runHook(args[1:], store, in, out, errOut)
 	default:
+		if strings.HasPrefix(args[0], "-") {
+			return runInit(args, layout, in, out, errOut)
+		}
 		return fmt.Errorf("未知子命令 %q；运行 `smem --help` 查看全部用法", args[0])
 	}
 }
@@ -158,7 +168,11 @@ func runSetup(args []string, layout workspace.Layout, in io.Reader, out, errOut 
 
 	bin := strings.TrimSpace(*smemBin)
 	if bin == "" {
-		bin = resolveDefaultBin()
+		if persisted, pErr := adapters.EnsurePersistentBinary(layout.SmemHome, "", *dryRun || *remove, false); pErr == nil && persisted.BinPath != "" {
+			bin = persisted.BinPath
+		} else {
+			bin = resolveDefaultBin()
+		}
 	}
 
 	res, err := adapters.RunSetup(layout, adapters.SetupOptions{

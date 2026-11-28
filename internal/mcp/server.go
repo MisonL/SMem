@@ -12,7 +12,7 @@ import (
 )
 
 // ServerVersion is injected at release build time via -ldflags; defaults to the current dev baseline.
-var ServerVersion = "2.0.0"
+var ServerVersion = "2.1.0"
 
 const (
 	serverName = "smem"

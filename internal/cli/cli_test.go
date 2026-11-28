@@ -285,3 +285,75 @@ func TestSetupImportWizardSelectionAndFlags(t *testing.T) {
 		t.Fatalf("expected empty discovery + manual bind hint on dry-run:\n%s", out.String())
 	}
 }
+
+func TestCLIInitMachineWideAndNPXDefaultEntry(t *testing.T) {
+	t.Setenv("CODEX_HOME", "")
+	t.Setenv("CLAUDE_CONFIG_DIR", "")
+
+	tmp := t.TempDir()
+	if real, err := filepath.EvalSymlinks(tmp); err == nil {
+		tmp = real
+	}
+
+	home := filepath.Join(tmp, "home")
+	repoAlpha := filepath.Join(tmp, "code", "alpha-api")
+	repoBeta := filepath.Join(tmp, "code", "beta-web")
+	for _, r := range []string{repoAlpha, repoBeta} {
+		if err := os.MkdirAll(filepath.Join(r, ".git", "info"), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Seed Claude native memories for alpha-api and beta-web (no .claude.json, relies on fs_match!).
+	for _, item := range []struct {
+		repo string
+		text string
+	}{
+		{repoAlpha, "Alpha 项目发版前需通知网关组。\n"},
+		{repoBeta, "Beta 前端构建目标固定 ES2022。\n"},
+	} {
+		memDir := workspace.ClaudeNativeMemoryDir(home, item.repo)
+		if err := os.MkdirAll(memDir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(memDir, "rule.md"), []byte(item.text), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Run from $HOME (outside any Git repo!) with SMEM_NPX=1 and empty args + --yes equivalent via `init --yes`.
+	homeLayout, err := workspace.Resolve(workspace.ResolveOptions{HomeDir: home, CWD: home})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. SMEM_NPX=1 with zero args in non-interactive mode prints full machine summary cleanly.
+	t.Setenv("SMEM_NPX", "1")
+	var npxOut, errOut bytes.Buffer
+	if err := Run(nil, homeLayout, strings.NewReader(""), &npxOut, &errOut); err != nil {
+		t.Fatalf("SMEM_NPX=1 default init failed: %v\n%s", err, errOut.String())
+	}
+	if !strings.Contains(npxOut.String(), "alpha-api") || !strings.Contains(npxOut.String(), "beta-web") {
+		t.Fatalf("expected both reverse-inferred repos in npx init summary:\n%s", npxOut.String())
+	}
+	t.Setenv("SMEM_NPX", "")
+
+	// 2. Execute `smem init --yes --agents claude` to import all projects in one shot!
+	var initOut bytes.Buffer
+	if err := Run([]string{"init", "--yes", "--agents", "claude", "--bin", "smem"}, homeLayout, strings.NewReader(""), &initOut, &errOut); err != nil {
+		t.Fatalf("smem init --yes failed: %v\n%s", err, errOut.String())
+	}
+	if !strings.Contains(initOut.String(), "共新增导入 2 条") || !strings.Contains(initOut.String(), "共初始化 2 个本地 Git 项目") {
+		t.Fatalf("unexpected smem init summary:\n%s", initOut.String())
+	}
+
+	// Verify alpha-api's SMem store now holds its imported memory!
+	alphaLayout, err := workspace.Resolve(workspace.ResolveOptions{HomeDir: home, CWD: repoAlpha})
+	if err != nil {
+		t.Fatal(err)
+	}
+	alphaIdx, err := memdir.NewStore(alphaLayout).Index("project")
+	if err != nil || alphaIdx.Project.TopicCount != 1 {
+		t.Fatalf("expected 1 imported memory in alpha-api, got err=%v idx=%+v", err, alphaIdx)
+	}
+}
