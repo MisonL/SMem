@@ -112,6 +112,7 @@ CSS = """
   --blue:#2370e8; --pink:#d873b3; --green:#2ba676; --lavender:#a98bf7;
   --coral:#ff5a5a; --mint:#22c98a; --amber:#f5b700;
   --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:32px; --s6:48px; --s7:64px; --s8:96px;
+  --margin:16px; --sec-pad:64px;
   --rule:1px solid var(--ink); --rule-strong:2px solid var(--ink);
   --font-sans:"Inter Tight","Noto Sans SC","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -120,23 +121,26 @@ CSS = """
 html{background:var(--sodium);color:var(--ink);font-family:var(--font-sans);
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 body{font-size:16px;line-height:1.62;padding-bottom:var(--s8)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-a{color:inherit;text-decoration:none;border-bottom:1px solid var(--ink)}
-a:hover{background:var(--ink);color:var(--sodium)}
+.wrap{width:100%;padding-inline:var(--margin)}
+@media(min-width:768px){:root{--margin:20px;--sec-pad:80px}}
+@media(min-width:1024px){:root{--margin:24px;--sec-pad:96px}}
+@media(min-width:1440px){:root{--margin:28px;--sec-pad:120px}}
+a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
+a:hover{border-bottom-width:2px}
 
 /* 顶部状态条：跟站点一样的细线分栏 */
 .topbar{border-bottom:var(--rule-strong);padding:10px 0;display:flex;
   justify-content:space-between;gap:var(--s3);font-family:var(--font-mono);
-  font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;flex-wrap:wrap}
+  font-size:.75rem;letter-spacing:.04em;flex-wrap:wrap}
 .topbar b{font-weight:600}
 
-.hero{padding:var(--s7) 0 var(--s6);border-bottom:var(--rule-strong)}
+.hero{padding-top:var(--s4);padding-bottom:var(--s6);border-bottom:var(--rule-strong)}
 .hero h1{font-size:clamp(2.25rem,1.2rem + 3.4vw,4rem);font-weight:600;
   line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
 .hero .meta{margin-top:var(--s3);font-family:var(--font-mono);font-size:.8rem;
-  letter-spacing:.04em;text-transform:uppercase;display:flex;gap:var(--s4);flex-wrap:wrap}
+  letter-spacing:.02em;display:flex;gap:var(--s4);flex-wrap:wrap}
 .lede{margin-top:var(--s4);font-size:clamp(1.05rem,.95rem + .55vw,1.3rem);
-  line-height:1.5;max-width:62ch;font-weight:500}
+  line-height:1.5;max-width:66ch;font-weight:500}
 .lede b{font-weight:600}
 
 /* 三个关键数字，像站点统计条 */
@@ -146,29 +150,29 @@ a:hover{background:var(--ink);color:var(--sodium)}
 .stats div:last-child{border-right:0}
 .stats .k{font-family:var(--font-mono);font-size:clamp(1.5rem,1rem + 2vw,2.4rem);
   font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
-.stats .l{margin-top:var(--s2);font-size:.8rem;letter-spacing:.03em;
-  text-transform:uppercase;font-weight:500}
+.stats .l{margin-top:var(--s2);font-size:.8rem;letter-spacing:.01em;font-weight:500}
 .stats .n{margin-top:6px;font-size:.85rem;opacity:.75}
 
-section{padding:var(--s7) 0;border-bottom:var(--rule)}
+section{padding-block:var(--sec-pad);border-bottom:var(--rule)}
+
 h2{font-size:clamp(1.45rem,1rem + 1.5vw,2.1rem);font-weight:600;
   letter-spacing:-.02em;line-height:1.2;display:flex;gap:var(--s3);align-items:baseline}
 h2 .n{font-family:var(--font-mono);font-size:.85rem;font-weight:500;
   letter-spacing:.06em;opacity:.55;flex:none}
-.sub{margin-top:var(--s2);font-size:.92rem;opacity:.8;max-width:70ch}
+.sub{margin-top:var(--s2);font-size:.92rem;opacity:.8;max-width:66ch}
 
 ul{margin:var(--s3) 0 0 var(--s4)}
-li{margin-bottom:10px;max-width:74ch}
+li{margin-bottom:10px;max-width:66ch}
 li::marker{color:var(--ink)}
 b,strong{font-weight:600}
 
 table{width:100%;border-collapse:collapse;margin-top:var(--s4);
-  font-variant-numeric:tabular-nums}
-th{text-align:left;font-family:var(--font-mono);font-size:.72rem;font-weight:600;
-  letter-spacing:.06em;text-transform:uppercase;border-bottom:var(--rule-strong);
-  padding:0 8px 10px;vertical-align:bottom}
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"zero" 1}
+th{text-align:left;font-size:.9rem;font-weight:600;border-bottom:var(--rule-strong);
+  padding:12px 8px;vertical-align:bottom}
 td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94rem}
-.num{text-align:right;font-family:var(--font-mono);font-size:.9rem}
+.num{text-align:right;font-family:var(--font-mono);font-size:.9rem;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"zero" 1}
 .dim{opacity:.55}
 .up{font-weight:600;background:var(--mint);padding:1px 6px;display:inline-block}
 
@@ -183,22 +187,22 @@ td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94re
 
 .note{border:var(--rule-strong);background:var(--paper);padding:var(--s4);
   margin-top:var(--s4)}
-.note h4{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;
-  text-transform:uppercase;margin-bottom:var(--s2);font-weight:600}
-.note p{font-size:.94rem;margin-bottom:10px;max-width:74ch}
+.note h4{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.02em;
+  margin-bottom:var(--s2);font-weight:600}
+.note p{font-size:.94rem;margin-bottom:10px;max-width:66ch}
 .note p:last-child{margin-bottom:0}
 
 code{font-family:var(--font-mono);font-size:.86em;background:var(--paper);
   border:1px solid var(--ink);padding:0 4px}
 pre{background:var(--ink);color:var(--paper);padding:var(--s4);overflow-x:auto;
-  margin-top:var(--s4);font-family:var(--font-mono);font-size:.83rem;line-height:1.7}
+  border:1px solid var(--ink);margin-top:var(--s4);font-family:var(--font-mono);
+  font-size:.85rem;line-height:1.6}
 pre code{background:none;border:0;padding:0;color:inherit}
 
 .obj{display:grid;grid-template-columns:112px 1fr;border:var(--rule-strong);
   background:var(--paper);margin-top:var(--s4)}
 .obj dt{border-bottom:var(--rule);border-right:var(--rule);padding:10px 14px;
-  font-family:var(--font-mono);font-size:.74rem;letter-spacing:.05em;
-  text-transform:uppercase;opacity:.75}
+  font-family:var(--font-mono);font-size:.8rem;letter-spacing:.02em;opacity:.75}
 .obj dd{border-bottom:var(--rule);padding:10px 14px;font-size:.94rem}
 .obj dt:last-of-type,.obj dd:last-of-type{border-bottom:0}
 
@@ -342,11 +346,15 @@ python3 code/analyze_real2.py --data data/real2   # 重算统计
 </div>
 </div></body></html>"""
 
-os.makedirs(os.path.join(ROOT, "eval"), exist_ok=True)
-with open(os.path.join(ROOT, "report.html"), "w", encoding="utf-8") as fh:
-    fh.write(HTML)
-with open(os.path.join(ROOT, "eval", "index.html"), "w", encoding="utf-8") as fh:
-    fh.write(HTML)
-with open(os.path.join(ROOT, "eval", "report.html"), "w", encoding="utf-8") as fh:
-    fh.write(HTML)
-print("report.html %d bytes" % len(HTML))
+# 两套布局：仓库根（报告在根 + eval/ 下各一份）与评测包内（报告就在包根）。
+# 以前无条件写 ROOT/eval/，在包内布局会生成嵌套的 eval/eval/ 并把 index.html 漏掉。
+sub = os.path.join(ROOT, "eval")
+targets = [os.path.join(ROOT, "report.html")]
+if os.path.isdir(sub):
+    targets += [os.path.join(sub, "index.html"), os.path.join(sub, "report.html")]
+else:
+    targets += [os.path.join(ROOT, "index.html")]
+for t in targets:
+    with open(t, "w", encoding="utf-8") as fh:
+        fh.write(HTML)
+print("report.html %d bytes -> %s" % (len(HTML), ", ".join(os.path.relpath(t, ROOT) for t in targets)))
