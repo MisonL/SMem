@@ -4,66 +4,157 @@
 <meta name="description" content="对 evepupil/SMem v2.0.0 的第三方评测：3 个 harness、5 个语料、4,122 次运行。结论：记忆让正确率提高 15-27 个百分点，但增益来自「文档能被读到」，不来自 SMem 特有的检索。">
 <meta property="og:title" content="SMem 实测报告">
 <meta property="og:description" content="3 个 harness、5 个语料、4,122 次运行。结论对 SMem 不完全有利，如实发布。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#FBFAF6;--paper:#fff;--ink:#1F1D1A;--muted:#6B665E;--faint:#9A948A;
---line:#E6E3DA;--accent:#C8633F;--green:#4A7C59;--red:#A54B45}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,
-"PingFang SC","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
-padding:0 0 80px}
-.wrap{max-width:820px;margin:0 auto;padding:56px 28px}
-.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
-font-weight:600;margin-bottom:14px}
-h1{font-family:"Songti SC",Georgia,serif;font-size:40px;line-height:1.2;font-weight:600;
-letter-spacing:-.01em;margin-bottom:14px}
-.lede{font-size:17px;color:var(--muted);max-width:60ch}
-.lede b{color:var(--ink);font-weight:600}
-a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(200,99,63,.3)}
-a:hover{border-bottom-color:var(--accent)}
-h2{font-family:"Songti SC",Georgia,serif;font-size:24px;font-weight:600;margin:56px 0 6px;
-letter-spacing:-.01em}
-h2 .n{color:var(--faint);font-size:15px;margin-right:10px;font-family:inherit}
-.sub{color:var(--muted);font-size:14.5px;margin-bottom:18px}
-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
-th{text-align:left;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
-color:var(--faint);padding:0 10px 8px;border-bottom:1px solid var(--line)}
-td{padding:9px 10px;border-bottom:1px solid var(--line)}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.dim{color:var(--faint)}
-.up{color:var(--green);font-weight:600}
-.note{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--accent);
-padding:16px 18px;margin:18px 0;border-radius:0 6px 6px 0}
-.note h4{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);
-margin-bottom:8px}
-.note p{font-size:14.5px;color:var(--muted);margin-bottom:8px}
+:root{
+  --sodium:#f3acf0; --ink:#0a0a0a; --paper:#fff;
+  --blue:#2370e8; --pink:#d873b3; --green:#2ba676; --lavender:#a98bf7;
+  --coral:#ff5a5a; --mint:#22c98a; --amber:#f5b700;
+  --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:32px; --s6:48px; --s7:64px; --s8:96px;
+  --rule:1px solid var(--ink); --rule-strong:2px solid var(--ink);
+  --font-sans:"Inter Tight","Noto Sans SC","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*,:before,:after{box-sizing:border-box;border-radius:0;margin:0;padding:0}
+html{background:var(--sodium);color:var(--ink);font-family:var(--font-sans);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-size:16px;line-height:1.62;padding-bottom:var(--s8)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+a{color:inherit;text-decoration:none;border-bottom:1px solid var(--ink)}
+a:hover{background:var(--ink);color:var(--sodium)}
+
+/* 顶部状态条：跟站点一样的细线分栏 */
+.topbar{border-bottom:var(--rule-strong);padding:10px 0;display:flex;
+  justify-content:space-between;gap:var(--s3);font-family:var(--font-mono);
+  font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;flex-wrap:wrap}
+.topbar b{font-weight:600}
+
+.hero{padding:var(--s7) 0 var(--s6);border-bottom:var(--rule-strong)}
+.hero h1{font-size:clamp(2.25rem,1.2rem + 3.4vw,4rem);font-weight:600;
+  line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+.hero .meta{margin-top:var(--s3);font-family:var(--font-mono);font-size:.8rem;
+  letter-spacing:.04em;text-transform:uppercase;display:flex;gap:var(--s4);flex-wrap:wrap}
+.lede{margin-top:var(--s4);font-size:clamp(1.05rem,.95rem + .55vw,1.3rem);
+  line-height:1.5;max-width:62ch;font-weight:500}
+.lede b{font-weight:600}
+
+/* 三个关键数字，像站点统计条 */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border:var(--rule-strong);margin-top:var(--s5);background:var(--paper)}
+.stats div{padding:var(--s4);border-right:var(--rule)}
+.stats div:last-child{border-right:0}
+.stats .k{font-family:var(--font-mono);font-size:clamp(1.5rem,1rem + 2vw,2.4rem);
+  font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.stats .l{margin-top:var(--s2);font-size:.8rem;letter-spacing:.03em;
+  text-transform:uppercase;font-weight:500}
+.stats .n{margin-top:6px;font-size:.85rem;opacity:.75}
+
+section{padding:var(--s7) 0;border-bottom:var(--rule)}
+h2{font-size:clamp(1.45rem,1rem + 1.5vw,2.1rem);font-weight:600;
+  letter-spacing:-.02em;line-height:1.2;display:flex;gap:var(--s3);align-items:baseline}
+h2 .n{font-family:var(--font-mono);font-size:.85rem;font-weight:500;
+  letter-spacing:.06em;opacity:.55;flex:none}
+.sub{margin-top:var(--s2);font-size:.92rem;opacity:.8;max-width:70ch}
+
+ul{margin:var(--s3) 0 0 var(--s4)}
+li{margin-bottom:10px;max-width:74ch}
+li::marker{color:var(--ink)}
+b,strong{font-weight:600}
+
+table{width:100%;border-collapse:collapse;margin-top:var(--s4);
+  font-variant-numeric:tabular-nums}
+th{text-align:left;font-family:var(--font-mono);font-size:.72rem;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;border-bottom:var(--rule-strong);
+  padding:0 8px 10px;vertical-align:bottom}
+td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94rem}
+.num{text-align:right;font-family:var(--font-mono);font-size:.9rem}
+.dim{opacity:.55}
+.up{font-weight:600;background:var(--mint);padding:1px 6px;display:inline-block}
+
+/* 标签，对应站点的 tag-* */
+.tag{display:inline-block;padding:1px 7px;font-weight:600;font-size:.78rem;
+  line-height:1.5;letter-spacing:.01em}
+.tag-green{background:var(--mint)}
+.tag-coral{background:var(--coral)}
+.tag-lavender{background:var(--lavender)}
+.tag-blue{background:var(--blue);color:var(--paper)}
+.tag-amber{background:var(--amber)}
+
+.note{border:var(--rule-strong);background:var(--paper);padding:var(--s4);
+  margin-top:var(--s4)}
+.note h4{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;
+  text-transform:uppercase;margin-bottom:var(--s2);font-weight:600}
+.note p{font-size:.94rem;margin-bottom:10px;max-width:74ch}
 .note p:last-child{margin-bottom:0}
-ul{margin:12px 0 12px 20px}li{margin-bottom:7px;color:var(--muted)}
-li b,li strong{color:var(--ink)}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;
-background:#F3F1EA;padding:1px 5px;border-radius:3px}
-pre{background:var(--paper);border:1px solid var(--line);padding:14px 16px;border-radius:6px;
-overflow-x:auto;font-size:13px;line-height:1.65;margin:14px 0}
-pre code{background:none;padding:0}
-.obj{display:grid;grid-template-columns:120px 1fr;gap:6px 16px;font-size:14.5px;
-background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin:18px 0}
-.obj dt{color:var(--faint);font-size:13px}
-.foot{margin-top:64px;padding-top:22px;border-top:1px solid var(--line);color:var(--faint);
-font-size:13px;line-height:1.8}
-@media(max-width:640px){h1{font-size:30px}.wrap{padding:36px 18px}.obj{grid-template-columns:1fr}}
-@media print{body{background:#fff}.note{break-inside:avoid}}
+
+code{font-family:var(--font-mono);font-size:.86em;background:var(--paper);
+  border:1px solid var(--ink);padding:0 4px}
+pre{background:var(--ink);color:var(--paper);padding:var(--s4);overflow-x:auto;
+  margin-top:var(--s4);font-family:var(--font-mono);font-size:.83rem;line-height:1.7}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.obj{display:grid;grid-template-columns:112px 1fr;border:var(--rule-strong);
+  background:var(--paper);margin-top:var(--s4)}
+.obj dt{border-bottom:var(--rule);border-right:var(--rule);padding:10px 14px;
+  font-family:var(--font-mono);font-size:.74rem;letter-spacing:.05em;
+  text-transform:uppercase;opacity:.75}
+.obj dd{border-bottom:var(--rule);padding:10px 14px;font-size:.94rem}
+.obj dt:last-of-type,.obj dd:last-of-type{border-bottom:0}
+
+.foot{padding:var(--s6) 0;font-size:.85rem;line-height:1.8;opacity:.75}
+.foot code{font-size:.9em}
+
+@media(max-width:720px){
+  .stats{grid-template-columns:1fr}
+  .stats div{border-right:0;border-bottom:var(--rule)}
+  .obj{grid-template-columns:1fr}
+  .obj dt{border-right:0;border-bottom:0;padding-bottom:0}
+  .wrap{padding:0 16px}
+}
+@media print{body{background:#fff}section{break-inside:avoid}}
 </style></head><body>
 <div class="wrap">
 
-<div class="kicker">第三方独立评测 · 4,122 次运行</div>
-<h1>SMem 实测报告</h1>
-<p class="lede">被测项目是 <a href="https://github.com/evepupil/SMem"><b>evepupil/SMem</b></a> v2.0.0——让 Claude Code、Codex CLI、Cursor、Gemini CLI 等工具共同读写同一份纯 Markdown 记忆的底座。
-这份报告回答一句话：<b>它到底让 agent 少犯多少错，这个功劳该记在谁头上。</b></p>
+<div class="topbar">
+  <span><b>SMem</b> / 独立评测 / v2.0.0</span>
+  <span>4,122 runs · 3 harness · 5 corpus</span>
+</div>
 
-<h2><span class="n">01</span>结论</h2>
+<div class="hero">
+  <h1>同一个模型，<br>有记忆和没记忆差多少？</h1>
+  <div class="meta">
+    <span>被测：evepupil/SMem v2.0.0</span>
+    <span>第三方 · 非作者</span>
+    <span>2026-12</span>
+  </div>
+  <p class="lede">被测项目是 <a href="https://github.com/evepupil/SMem"><b>evepupil/SMem</b></a>——让 Claude Code、Codex CLI、Cursor、Gemini CLI 等工具共同读写同一份纯 Markdown 记忆的底座。
+  这份报告回答一句话：<b>它到底让 agent 少犯多少错，这个功劳该记在谁头上。</b></p>
+  <div class="stats">
+    <div>
+      <div class="k">+16.7<span style="font-size:.45em"> pp</span></div>
+      <div class="l">真实文档轮提升</div>
+      <div class="n">82.5% → 99.2%，n=41 题 × 6 轮</div>
+    </div>
+    <div>
+      <div class="k">0</div>
+      <div class="l">与 grep 的不一致对</div>
+      <div class="n">41 题上判定完全一致，测不出差别</div>
+    </div>
+    <div>
+      <div class="k">4,122</div>
+      <div class="l">模型运行次数</div>
+      <div class="n">全部原始记录与脚本随包</div>
+    </div>
+  </div>
+</div>
+
+<h2><span class="n">01</span><span>结论</span></h2>
 <ul>
-  <li><b>有用，而且幅度不小。</b>真实文档轮 +16.7 pp（82.5% → 99.2%），dsh +26.8 pp，codex 上无记忆臂只有 48.8%。逐题配对检验 p=0.016 到 p&lt;0.001。</li>
-  <li><b>但这个功劳不是 SMem 特有的。</b>把同样的笔记写进 <code>AGENTS.md</code>，或者干脆让模型用 <code>grep</code> 搜原文，准确率与 SMem <b>测不出差别</b>——41 道题、多个 harness，两者判定完全一致（不一致对 0）。</li>
-  <li><b>SMem 的真实优势在形态，不在检索。</b>记忆在仓库外、可跨仓库共享、不污染版本库。这份评测支持这句话，不支持「检索更强」。</li>
+  <li><span class="tag tag-green">有用</span> <b>幅度不小。</b>真实文档轮 +16.7 pp（82.5% → 99.2%），dsh +26.8 pp，codex 上无记忆臂只有 48.8%。逐题配对检验 p=0.016 到 p&lt;0.001。</li>
+  <li><span class="tag tag-amber">但</span> <b>这个功劳不是 SMem 特有的。</b>把同样的笔记写进 <code>AGENTS.md</code>，或者干脆让模型用 <code>grep</code> 搜原文，准确率与 SMem <b>测不出差别</b>——41 道题、多个 harness，两者判定完全一致（不一致对 0）。</li>
+  <li><span class="tag tag-blue">形态</span> <b>真实优势在形态，不在检索。</b>记忆在仓库外、可跨仓库共享、不污染版本库。这份评测支持这句话，不支持「检索更强」。</li>
 </ul>
 
 <h2><span class="n">02</span>被测对象</h2>
@@ -136,7 +227,7 @@ python3 code/analyze_real2.py --data data/real2   # 重算统计
 <p class="sub">全部原始记录、判分器、容器与语料随包。详细过程见 <a href="docs/experiments.md">docs/experiments.md</a>、<a href="docs/limitations.md">docs/limitations.md</a>、<a href="docs/reproduce.md">docs/reproduce.md</a>。许可证：代码 MIT（<a href="LICENSE">LICENSE</a>），文档与数据 CC BY 4.0（<a href="LICENSE-DOCS">LICENSE-DOCS</a>），第三方语料见 <a href="NOTICE">NOTICE</a>。</p>
 
 <div class="foot">
-本页由 <code>gen_report.py</code> 从原始记录重算生成，无外部依赖。<br>
+本页由 <code>gen_report.py</code> 从原始记录重算生成。字体走 Google Fonts，取不到时回落到系统字体，不影响阅读。<br>
 评测对象 <a href="https://github.com/evepupil/SMem">evepupil/SMem</a> v2.0.0 与本次评测无关联。
 </div>
 </div></body></html>

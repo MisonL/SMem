@@ -44,7 +44,7 @@
 ## 目录
 
 ```
-index.html              报告页（单文件，无外部依赖）
+index.html              报告页（单文件；字体走 Google Fonts，取不到则回落系统字体）
 report.html             同一份报告，便于本地打开
 docs/experiments.md     完整实验记录（报告里省略的推导都在这里）
 docs/limitations.md     逐条局限与影响方向
