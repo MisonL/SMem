@@ -129,7 +129,9 @@ ABORT: cond=agents but <dir> has no instruction file
 ## 已知限制
 
 - `codex` 是 307 MB 的静态二进制，不在公网 registry 上，构建时需放到
-  `docker/ctx/codex`；不放则镜像里没有 codex 臂。
+  `docker/ctx/codex`，伴随的 `docker/ctx/codex-code-mode-host` 一起放。两个文件都
+  不随包分发；缺了也能构建成功（`docker/ctx/` 里只有一个说明文件），只是镜像里没有
+  codex 臂。
 - `dsh` 从 npm 装（`--build-arg DSH_VERSION=...`），默认跳过。
 - 仓库快照不打进镜像（845 MB × 2）。需要完全相同的历史树，请用本包
   `repos.json` 里的提交号自行拉取，或用 `code/gen_agents_md.py` 重新生成

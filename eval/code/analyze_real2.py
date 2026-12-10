@@ -23,6 +23,28 @@ sys.path.insert(0, HERE)
 from analyze import grade, eq_ok, wilson, mcnemar  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
+
+
+def _harness_version():
+    """Read the pinned Claude Code version out of the Dockerfile.
+
+    The prose used to say 2.1.332 while the image that produced these runs pins
+    2.1.331; a hardcoded label cannot notice that. Reading the ARG keeps the
+    metadata and the recipe in step, and check_docs_numbers.py pins the same
+    string in the docs.
+    """
+    path = os.path.join(ROOT, "docker", "Dockerfile")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("ARG CLAUDE_VERSION="):
+                    return line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return "unknown"
+
+
+HARNESS_VERSION = _harness_version()
 DATA = os.path.join(ROOT, "data", "real2")
 # Overridden by --data so the same statistics can be computed for the
 # large-corpus round, which shares this layout but not this directory.
@@ -288,7 +310,7 @@ def main():
             "runs_per_arm": len(reps),
             "arms": ARMS,
             "model": "deepseek-v4.1-flash",
-            "harness": "claude-code 2.1.332",
+            "harness": "claude-code %s" % HARNESS_VERSION,
             "grading": "deterministic string match (analyze.grade + eq_ok), no LLM judge",
             "note": "regenerate with python3 code/analyze_real2.py",
         },

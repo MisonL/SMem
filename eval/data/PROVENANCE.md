@@ -9,10 +9,10 @@
 |---|---|---|---|---|---|
 | `stats.json` | `code/analyze.py` | `data/*.jsonl`、`data/agents/*.jsonl`、`data/questions.json`、`data/answers.json`、`data/repos.json` | 12 | `8ef4153c9c962d3a` | `1f8e82d43d7dbfb2` |
 | `data/scale/stats.json` | `code/analyze_scale.py` | `data/scale/rep*`、`data/scale/*.jsonl`、`data/scale/questions.json` | 3 | `78711d6c376da4c4` | `859a0f6a828dadd3` |
-| `data/real2/stats.json` | `code/analyze_real2.py` | `data/real2/rep*`、`data/real2/retry_out/`、`data/real2/questions.json`、`data/real2/answers.json` | 32 | `de6910a6b2dc40f8` | `c274935604038f56` |
-| `data/big/stats.json` | `code/analyze_real2.py` | `data/big/rep*`、`data/big/retry_out/`、`data/big/questions.json`、`data/big/answers.json` | 13 | `4d0c44b6cbef0f85` | `9158a9b09f1f02d8` |
-| `data/shuf/stats.json` | `code/analyze_real2.py` | `data/shuf/rep*`、`data/shuf/retry_out/`、`data/shuf/questions.json`、`data/shuf/answers.json` | 21 | `da03c92cea8788c1` | `395eaa9c2265883a` |
-| `data/real_x/stats.json` | `code/analyze_real2.py` | `data/real_x/rep*`、`data/real_x/retry_out/`、`data/real_x/questions.json`、`data/real_x/answers.json` | 39 | `fbff66c352dd8e8d` | `0eeb48686b10af91` |
+| `data/real2/stats.json` | `code/analyze_real2.py` | `data/real2/rep*`、`data/real2/retry_out/`、`data/real2/questions.json`、`data/real2/answers.json` | 32 | `de6910a6b2dc40f8` | `d9168ac1681620c0` |
+| `data/big/stats.json` | `code/analyze_real2.py` | `data/big/rep*`、`data/big/retry_out/`、`data/big/questions.json`、`data/big/answers.json` | 13 | `4d0c44b6cbef0f85` | `c41283c0d8aee546` |
+| `data/shuf/stats.json` | `code/analyze_real2.py` | `data/shuf/rep*`、`data/shuf/retry_out/`、`data/shuf/questions.json`、`data/shuf/answers.json` | 21 | `da03c92cea8788c1` | `aa56a3902dd98305` |
+| `data/real_x/stats.json` | `code/analyze_real2.py` | `data/real_x/rep*`、`data/real_x/retry_out/`、`data/real_x/questions.json`、`data/real_x/answers.json` | 39 | `fbff66c352dd8e8d` | `3ea9cc3561ed06fc` |
 | `report.html` | `gen_report.py` | `stats.json`、`data/repos.json`、`data/answers.json` | 2 | `0192778105a1bda3` | `30cf6bc3811b5c8a` |
 | `data/model_pro/MANIFEST.sha256` | `code/analyze_model_pro.py` | `data/model_pro/*.jsonl`、`data/model_pro/ids.txt` | 4 | `834b820815388d12` | `e4410930c20597e7` |
 

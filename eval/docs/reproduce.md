@@ -59,12 +59,16 @@ data/
 校验包完整性（**在包根执行**，两份清单各管一片）：
 
 ```sh
-shasum -a 256 -c data/MANIFEST.sha256    # 除 corpus/、eval/、bin/、README.md 与清单自身外的追踪文件，期望 203 项全部 OK
-shasum -a 256 -c corpus/MANIFEST.sha256  # 记忆语料，期望 400 项全部 OK
+shasum -a 256 -c data/MANIFEST.sha256    # 脚本、配置、文档、容器脚本与代表性原始记录，期望 204 项全部 OK
+shasum -a 256 -c corpus/MANIFEST.sha256  # 记忆语料，期望 372 项全部 OK
 ```
 
-两份清单都由 `git ls-files` 的实际文件集生成（各自排除清单文件本身），
-所以新增或删除文件后必须一起重新生成，否则校验会悄悄漏掉内容。
+`corpus/MANIFEST.sha256` 覆盖语料目录下除运行时 `.smem.lock` 与清单自身以外的全部文件
+（402 个文件里 29 个锁文件是 SMem 跑起来才生成的，不进清单）。
+`data/MANIFEST.sha256` 不是“全部追踪文件”的镜像，而是挑过的：脚本、配置、文档、
+容器脚本、代表性原始记录和统计都在里面；`data/big/`、`data/shuf/`、`data/model_pro/`
+与两份真实文档语料各自另有 `MANIFEST.sha256`，`verify.sh` 第 4 步会一并校验。
+增删文件后要重新生成对应清单，否则校验会悄悄漏掉内容。
 
 复算全部统计：
 
@@ -280,5 +284,5 @@ dsh 若不输出用量，该字段为 `null`——不猜、不填假值。下次
 - 评测机：Linux 6.8，24 核 / 31 GB，harness 以非特权用户 `agent` 运行
 - 记忆库由独立用户 `memstore` 持有，权限 `0700`
 - 网关：OpenAI 兼容端点，经本地代理转发
-- 版本：Claude Code 2.1.332、codex-cli 0.172.0、dsh 0.2.2-rc.5、Node v24.22.1
+- 版本：Claude Code 2.1.331、codex-cli 0.172.0、dsh 0.2.2-rc.5、Node v22.23.5、Python 3.11.2（`docker run --rm --entrypoint sh smem-eval:1.0 -lc 'claude --version; node -v'` 可复核）
 - 模型统一 `deepseek-v4.1-flash`

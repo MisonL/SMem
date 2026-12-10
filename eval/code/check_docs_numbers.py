@@ -80,14 +80,46 @@ def _count_runs():
     return total
 
 
-# 仓库布局的入口文档在 eval/README.md，评测包里就是根目录 README.md。
-entry = "eval/README.md" if os.path.exists(os.path.join(ROOT, "eval", "README.md")) else "README.md"
+# 两种布局的 README.md 不是同一份文档：仓库布局里根目录 README.md 是仓库首页
+# （带 harness 版本表和清单命令），eval/README.md 是评测包入口；打包之后
+# eval/README.md 变成包根 README.md，仓库首页则不随包分发。所以凡是只写在仓库
+# 首页上的数字，都得先判断布局再钉，否则包内校验会拿错文件。
+_repo_layout = os.path.exists(os.path.join(ROOT, "eval", "README.md"))
+entry = "eval/README.md" if _repo_layout else "README.md"
 pin(entry, "总运行次数", "%s 次模型运行" % "{:,}".format(_count_runs()))
 
 _mani = os.path.join(ROOT, "data", "MANIFEST.sha256")
 if os.path.exists(_mani):
     _n = sum(1 for line in open(_mani, encoding="utf-8") if line.strip())
     pin("docs/reproduce.md", "清单条数", "期望 %d 项全部 OK" % _n)
+    # 仓库首页里是 `grep -c OK # 期望 N` 形式，只钉数字本身。
+    if _repo_layout:
+        pin("README.md", "data 清单条数", "期望 %d" % _n)
+
+# corpus 清单的条数曾经在 README 里写成 400、在 docs 里也写 400，实际 372：
+# 语料里 29 个 .smem.lock 是运行时生成的、不进清单，改语料后没人重数一遍。
+_cmani = os.path.join(ROOT, "corpus", "MANIFEST.sha256")
+if os.path.exists(_cmani):
+    _cn = sum(1 for line in open(_cmani, encoding="utf-8") if line.strip())
+    pin("docs/reproduce.md", "corpus 清单条数", "期望 %d 项全部 OK" % _cn)
+    if _repo_layout:
+        pin("README.md", "corpus 清单条数", "期望 %d" % _cn)
+
+
+# harness 版本写在 Dockerfile 的 ARG 里。文档里的版本号曾经比镜像高一个补丁号
+# （写 2.1.332，镜像钉的是 2.1.331），没人能发现。这里从 Dockerfile 取值，两边
+# 必须一致；不一致说明要么文档过期，要么重跑用的不是这个镜像。
+import re as _re
+
+_roadmap = os.path.join(ROOT, "docker", "Dockerfile")
+if os.path.exists(_roadmap):
+    _m = _re.search(r"^ARG CLAUDE_VERSION=([0-9.]+)$",
+                    open(_roadmap, encoding="utf-8").read(), _re.M)
+    if _m:
+        _v = "Claude Code %s" % _m.group(1)
+        pin("docs/reproduce.md", "claude 版本", _v)
+        if _repo_layout:
+            pin("README.md", "claude 版本", _v)
 
 
 def main():

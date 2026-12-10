@@ -16,7 +16,7 @@
    "claude_none"
   ],
   "model": "deepseek-v4.1-flash",
-  "harness": "claude-code 2.1.332",
+  "harness": "claude-code 2.1.331",
   "grading": "deterministic string match (analyze.grade + eq_ok), no LLM judge",
   "note": "regenerate with python3 code/analyze_real2.py"
  },

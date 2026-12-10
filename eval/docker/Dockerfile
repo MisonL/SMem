@@ -35,13 +35,26 @@ RUN npm install -g --no-audit --no-fund \
       npm install -g --no-audit --no-fund "@deepseek-ai/dsh@${DSH_VERSION}"; \
     fi
 
-COPY docker/ctx/codex /usr/local/bin/codex
+# codex 0.172 is a static binary that is not on the public registry, so it has
+# to be dropped into the build context. It is deliberately not shipped with this
+# package (size and licence), which means the image has to build *without* it:
+# COPY of a single missing file fails the whole build, so the directory is copied
+# and the install is conditional. Without the binaries the image still builds and
+# the claude/dsh arms work; the codex arms are unavailable, as docker/README.md
+# describes.
+#
 # codex 0.172 delegates shell execution to a companion binary. Without it
 # "code mode fails closed" and the agent simply cannot run the memory CLI, so
 # every codex memory-arm answer degrades to a guess -- which is exactly what
 # happened on the first container run: codex_smem scored 0/15.
-COPY docker/ctx/codex-code-mode-host /usr/local/bin/codex-code-mode-host
-RUN chmod 0755 /usr/local/bin/codex /usr/local/bin/codex-code-mode-host
+COPY docker/ctx/ /tmp/ctx/
+RUN set -eux; \
+    if [ -f /tmp/ctx/codex ]; then install -m 0755 /tmp/ctx/codex /usr/local/bin/codex; fi; \
+    if [ -f /tmp/ctx/codex-code-mode-host ]; then \
+      install -m 0755 /tmp/ctx/codex-code-mode-host /usr/local/bin/codex-code-mode-host; \
+    fi; \
+    rm -rf /tmp/ctx; \
+    command -v codex || echo "codex not installed: codex arms will be unavailable"
 
 # One unprivileged user. Nothing in the benchmark needs root inside the
 # container, which is the point.
