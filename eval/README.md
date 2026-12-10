@@ -88,12 +88,15 @@ python3 code/analyze_real2.py --data data/real2
 5.6 MB；单一模型（`deepseek-v4.1-flash`）；真实文档轮 41 道有效题，只能检出两位数
 百分点的差异；未设等效界值，所以只说「测不出差别」，不说「等效」。
 
-完整清单见 [`docs/limitations.md`](docs/limitations.md)。
+完整清单见 `docs/limitations.md`（评测包内路径）。
 
 ## 许可
 
-- 代码：MIT，见 [`LICENSE`](LICENSE)
-- 文档与统计：CC BY 4.0，见 [`LICENSE-DOCS`](LICENSE-DOCS)
-- 第三方语料：保留各自上游许可，见 [`NOTICE`](NOTICE)
+- 代码：MIT，见 `LICENSE`
+- 文档与统计：CC BY 4.0，见 `LICENSE-DOCS`
+- 第三方语料：保留各自上游许可，见 `NOTICE`
+
+以上三个文件都在评测包根目录。仓库里的 `eval/` 是包的内容源，所以这里不写相对
+链接：同一份文件在包内和仓库里层级不同，链接总有一边是坏的。
 
 本目录与 SMem 项目无隶属关系。
