@@ -33,7 +33,7 @@ cd eval
 
 `./verify.sh` 会重算统计并逐字节比对报告页，任一环节对不上就返回非零。
 
-直接看结论：`eval/index.html`（单文件，无外部依赖，可直接挂 Pages）。
+直接看结论：`eval/index.html`（单文件，样式内联，可直接挂 Pages；只有字体来自 Google Fonts，取不到时回落系统字体，不影响阅读）。
 
 ## 没包含什么
 

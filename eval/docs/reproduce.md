@@ -19,7 +19,7 @@
 
 ```
 README.md
-report.html       可视化报告（自包含，无外部依赖）
+report.html       可视化报告（自包含，样式内联；字体走 Google Fonts，取不到时回落系统字体）
 stats.json        全部统计量（由 analyze.py 生成）
 repos.json        28 个仓库的文件数/内容摘要
 corpus/           记忆语料：402 个文件，其中 341 条笔记（+29 个 MEMORY.md 索引）是实验的自变量（见 corpus/README.md）
