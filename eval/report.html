@@ -14,7 +14,8 @@
   --coral:#ff5a5a; --mint:#22c98a; --amber:#f5b700;
   --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:32px; --s6:48px; --s7:64px; --s8:96px;
   --margin:16px; --sec-pad:64px;
-  --rule:1px solid var(--ink); --rule-strong:2px solid var(--ink);
+  --rule-color:var(--ink); --focus:var(--ink);
+  --rule:1px solid var(--rule-color); --rule-strong:2px solid var(--rule-color);
   --font-sans:"Inter Tight","Noto Sans SC","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
   --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
@@ -28,7 +29,7 @@ body{font-size:16px;line-height:1.62;padding-bottom:var(--s8)}
 @media(min-width:1440px){:root{--margin:28px;--sec-pad:120px}}
 a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
 a:hover{border-bottom-width:2px}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .skip{position:absolute;left:-9999px;top:0;background:var(--paper);
   border:2px solid var(--ink);padding:10px 16px;z-index:100;font-weight:600}
 .skip:focus{left:var(--margin);top:8px}
@@ -44,8 +45,8 @@ a:hover{border-bottom-width:2px}
   line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
 .hero .meta{margin-top:var(--s3);font-family:var(--font-mono);font-size:.8rem;
   letter-spacing:.02em;display:flex;gap:var(--s4);flex-wrap:wrap}
-.lede{margin-top:var(--s4);font-size:clamp(1.05rem,.95rem + .55vw,1.3rem);
-  line-height:1.5;max-width:66ch;font-weight:500}
+.lede{margin-top:var(--s4);font-size:clamp(1.2rem,.95rem + .85vw,1.55rem);
+  line-height:1.2;letter-spacing:-.02em;max-width:66ch;font-weight:500}
 .lede b{font-weight:600}
 
 /* 三个关键数字，像站点统计条 */
@@ -60,11 +61,13 @@ a:hover{border-bottom-width:2px}
 
 section{padding-block:var(--sec-pad);border-bottom:var(--rule)}
 
-h2{font-size:clamp(1.45rem,1rem + 1.5vw,2.1rem);font-weight:600;
-  letter-spacing:-.02em;line-height:1.2;display:flex;gap:var(--s3);align-items:baseline}
+h2{font-size:clamp(1.55rem,1rem + 1.8vw,2.25rem);font-weight:600;
+  letter-spacing:-.02em;line-height:1.24;text-wrap:balance;
+  display:flex;gap:var(--s3);align-items:baseline}
 h2 .n{font-family:var(--font-mono);font-size:.85rem;font-weight:500;
   letter-spacing:.06em;opacity:.7;flex:none}
-.sub{margin-top:var(--s2);font-size:.92rem;opacity:.8;max-width:66ch}
+.sub{margin-top:var(--s2);font-size:clamp(.875rem,.83rem + .2vw,.9375rem);
+  line-height:1.4;opacity:.8;max-width:66ch}
 
 ul{margin:var(--s3) 0 0 var(--s4)}
 li{margin-bottom:10px;max-width:66ch}
@@ -82,9 +85,11 @@ td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94re
 .up{font-weight:600;background:var(--mint);padding:1px 6px;display:inline-block}
 
 /* 标签，对应站点的 tag-* */
-.tag{display:inline-block;padding:1px 7px;font-weight:600;font-size:.78rem;
+.tag{display:inline-block;padding:1px 6px;font-weight:600;font-size:.78rem;
   line-height:1.5;letter-spacing:.01em}
-.tag-green{background:var(--mint)}
+.tag-pink{background:var(--pink)}
+.tag-green{background:var(--green)}
+.tag-mint{background:var(--mint)}
 .tag-coral{background:var(--coral)}
 .tag-lavender{background:var(--lavender)}
 .tag-blue{background:var(--blue);color:var(--paper)}
