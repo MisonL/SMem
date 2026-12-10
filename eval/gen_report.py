@@ -190,7 +190,8 @@ h2 .n{font-family:var(--font-mono);font-size:.85rem;font-weight:500;
   line-height:1.4;opacity:.8;max-width:66ch}
 
 ul{margin:var(--s3) 0 0 var(--s4)}
-li{margin-bottom:10px;max-width:66ch}
+li{margin-bottom:10px;max-width:66ch;
+  font-size:clamp(1rem,.94rem + .25vw,1.125rem);line-height:1.62}
 li::marker{color:var(--ink)}
 b,strong{font-weight:600}
 
@@ -219,7 +220,8 @@ td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94re
   margin-top:var(--s4)}
 .note h4{font-family:var(--font-mono);font-size:.8rem;letter-spacing:.02em;
   margin-bottom:var(--s2);font-weight:600}
-.note p{font-size:.94rem;margin-bottom:10px;max-width:66ch}
+.note p{font-size:clamp(1rem,.94rem + .25vw,1.125rem);margin-bottom:10px;
+  max-width:66ch;line-height:1.62}
 .note p:last-child{margin-bottom:0}
 
 code{font-family:var(--font-mono);font-size:.86em;background:var(--paper);
