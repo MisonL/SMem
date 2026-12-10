@@ -13,7 +13,7 @@
 | `data/big/stats.json` | `code/analyze_real2.py` | `data/big/rep*`、`data/big/retry_out/`、`data/big/questions.json`、`data/big/answers.json` | 13 | `4d0c44b6cbef0f85` | `c41283c0d8aee546` |
 | `data/shuf/stats.json` | `code/analyze_real2.py` | `data/shuf/rep*`、`data/shuf/retry_out/`、`data/shuf/questions.json`、`data/shuf/answers.json` | 21 | `da03c92cea8788c1` | `aa56a3902dd98305` |
 | `data/real_x/stats.json` | `code/analyze_real2.py` | `data/real_x/rep*`、`data/real_x/retry_out/`、`data/real_x/questions.json`、`data/real_x/answers.json` | 39 | `fbff66c352dd8e8d` | `3ea9cc3561ed06fc` |
-| `report.html` | `gen_report.py` | `stats.json`、`data/repos.json`、`data/answers.json` | 2 | `0192778105a1bda3` | `e648ec7a7fe7e71e` |
+| `report.html` | `gen_report.py` | `stats.json`、`data/repos.json`、`data/answers.json` | 2 | `0192778105a1bda3` | `921a8c7077aed8a4` |
 | `data/model_pro/MANIFEST.sha256` | `code/analyze_model_pro.py` | `data/model_pro/*.jsonl`、`data/model_pro/ids.txt` | 4 | `834b820815388d12` | `e4410930c20597e7` |
 
 ## 两级复现

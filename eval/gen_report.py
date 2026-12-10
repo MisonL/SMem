@@ -148,14 +148,16 @@ body{font-size:16px;line-height:1.62;padding-bottom:var(--s8)}
 a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
 a:hover{border-bottom-width:2px}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.skip{position:absolute;left:-9999px;top:0;background:var(--paper);
-  border:2px solid var(--ink);padding:10px 16px;z-index:100;font-weight:600}
-.skip:focus{left:var(--margin);top:8px}
+.skip{position:fixed;top:8px;left:var(--margin);z-index:200;background:var(--ink);
+  color:var(--sodium);padding:0 var(--s3);height:44px;align-items:center;
+  display:inline-flex;font-size:.875rem;font-weight:600;transform:translateY(-200%)}
+.skip:focus{outline:3px solid var(--sodium);outline-offset:3px;transform:translateY(0)}
 
 /* 顶部状态条：跟站点一样的细线分栏 */
 .topbar{border-bottom:var(--rule-strong);padding:10px 0;display:flex;
   justify-content:space-between;gap:var(--s3);font-family:var(--font-mono);
-  font-size:.75rem;letter-spacing:.04em;flex-wrap:wrap}
+  font-size:clamp(.75rem,.72rem + .1vw,.8125rem);line-height:1.3;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;flex-wrap:wrap}
 .topbar b{font-weight:600}
 
 .hero{padding-top:var(--s4);padding-bottom:var(--s6);border-bottom:var(--rule-strong)}
