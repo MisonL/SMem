@@ -127,6 +127,10 @@ body{font-size:16px;line-height:1.62;padding-bottom:var(--s8)}
 @media(min-width:1440px){:root{--margin:28px;--sec-pad:120px}}
 a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
 a:hover{border-bottom-width:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--paper);
+  border:2px solid var(--ink);padding:10px 16px;z-index:100;font-weight:600}
+.skip:focus{left:var(--margin);top:8px}
 
 /* 顶部状态条：跟站点一样的细线分栏 */
 .topbar{border-bottom:var(--rule-strong);padding:10px 0;display:flex;
@@ -158,7 +162,7 @@ section{padding-block:var(--sec-pad);border-bottom:var(--rule)}
 h2{font-size:clamp(1.45rem,1rem + 1.5vw,2.1rem);font-weight:600;
   letter-spacing:-.02em;line-height:1.2;display:flex;gap:var(--s3);align-items:baseline}
 h2 .n{font-family:var(--font-mono);font-size:.85rem;font-weight:500;
-  letter-spacing:.06em;opacity:.55;flex:none}
+  letter-spacing:.06em;opacity:.7;flex:none}
 .sub{margin-top:var(--s2);font-size:.92rem;opacity:.8;max-width:66ch}
 
 ul{margin:var(--s3) 0 0 var(--s4)}
@@ -173,7 +177,7 @@ th{text-align:left;font-size:.9rem;font-weight:600;border-bottom:var(--rule-stro
 td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94rem}
 .num{text-align:right;font-family:var(--font-mono);font-size:.9rem;
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"zero" 1}
-.dim{opacity:.55}
+.dim{opacity:.7}
 .up{font-weight:600;background:var(--mint);padding:1px 6px;display:inline-block}
 
 /* 标签，对应站点的 tag-* */
@@ -193,7 +197,7 @@ td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94re
 .note p:last-child{margin-bottom:0}
 
 code{font-family:var(--font-mono);font-size:.86em;background:var(--paper);
-  border:1px solid var(--ink);padding:0 4px}
+  border:1px solid var(--ink);padding:0 4px;overflow-wrap:anywhere}
 pre{background:var(--ink);color:var(--paper);padding:var(--s4);overflow-x:auto;
   border:1px solid var(--ink);margin-top:var(--s4);font-family:var(--font-mono);
   font-size:.85rem;line-height:1.6}
@@ -229,7 +233,8 @@ HTML = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>{CSS}</style></head><body>
-<div class="wrap">
+<a class="skip" href="#main">跳到正文</a>
+<main id="main" class="wrap">
 
 <div class="topbar">
   <span><b>SMem</b> / 独立评测 / v2.0.0</span>
@@ -344,7 +349,15 @@ python3 code/analyze_real2.py --data data/real2   # 重算统计
 本页由 <code>gen_report.py</code> 从原始记录重算生成。字体走 Google Fonts，取不到时回落到系统字体，不影响阅读。<br>
 评测对象 <a href="https://github.com/evepupil/SMem">evepupil/SMem</a> v2.0.0 与本次评测无关联。
 </div>
-</div></body></html>"""
+</main></body></html>"""
+
+# 无障碍与窄屏处理（在生成阶段统一做，避免每个表格手写一遍）：
+# 六列表格在 390px 下必然溢出，包一层可横向滚动的容器；
+# 表头补 scope，屏幕阅读器才知道它属于哪一列。
+import re as _re
+HTML = _re.sub(r'<table>', '<div class="tw"><table>', HTML)
+HTML = HTML.replace('</table>', '</table></div>')
+HTML = _re.sub(r'<th(?=[ >])', '<th scope="col"', HTML)
 
 # 两套布局：仓库根（报告在根 + eval/ 下各一份）与评测包内（报告就在包根）。
 # 以前无条件写 ROOT/eval/，在包内布局会生成嵌套的 eval/eval/ 并把 index.html 漏掉。

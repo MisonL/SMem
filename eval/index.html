@@ -28,6 +28,10 @@ body{font-size:16px;line-height:1.62;padding-bottom:var(--s8)}
 @media(min-width:1440px){:root{--margin:28px;--sec-pad:120px}}
 a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor}
 a:hover{border-bottom-width:2px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--paper);
+  border:2px solid var(--ink);padding:10px 16px;z-index:100;font-weight:600}
+.skip:focus{left:var(--margin);top:8px}
 
 /* 顶部状态条：跟站点一样的细线分栏 */
 .topbar{border-bottom:var(--rule-strong);padding:10px 0;display:flex;
@@ -59,7 +63,7 @@ section{padding-block:var(--sec-pad);border-bottom:var(--rule)}
 h2{font-size:clamp(1.45rem,1rem + 1.5vw,2.1rem);font-weight:600;
   letter-spacing:-.02em;line-height:1.2;display:flex;gap:var(--s3);align-items:baseline}
 h2 .n{font-family:var(--font-mono);font-size:.85rem;font-weight:500;
-  letter-spacing:.06em;opacity:.55;flex:none}
+  letter-spacing:.06em;opacity:.7;flex:none}
 .sub{margin-top:var(--s2);font-size:.92rem;opacity:.8;max-width:66ch}
 
 ul{margin:var(--s3) 0 0 var(--s4)}
@@ -74,7 +78,7 @@ th{text-align:left;font-size:.9rem;font-weight:600;border-bottom:var(--rule-stro
 td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94rem}
 .num{text-align:right;font-family:var(--font-mono);font-size:.9rem;
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"zero" 1}
-.dim{opacity:.55}
+.dim{opacity:.7}
 .up{font-weight:600;background:var(--mint);padding:1px 6px;display:inline-block}
 
 /* 标签，对应站点的 tag-* */
@@ -94,7 +98,7 @@ td{border-bottom:var(--rule);padding:11px 8px;vertical-align:top;font-size:.94re
 .note p:last-child{margin-bottom:0}
 
 code{font-family:var(--font-mono);font-size:.86em;background:var(--paper);
-  border:1px solid var(--ink);padding:0 4px}
+  border:1px solid var(--ink);padding:0 4px;overflow-wrap:anywhere}
 pre{background:var(--ink);color:var(--paper);padding:var(--s4);overflow-x:auto;
   border:1px solid var(--ink);margin-top:var(--s4);font-family:var(--font-mono);
   font-size:.85rem;line-height:1.6}
@@ -119,7 +123,8 @@ pre code{background:none;border:0;padding:0;color:inherit}
 }
 @media print{body{background:#fff}section{break-inside:avoid}}
 </style></head><body>
-<div class="wrap">
+<a class="skip" href="#main">跳到正文</a>
+<main id="main" class="wrap">
 
 <div class="topbar">
   <span><b>SMem</b> / 独立评测 / v2.0.0</span>
@@ -174,28 +179,28 @@ pre code{background:none;border:0;padding:0;color:inherit}
 <p class="sub">本评测只用了最低通路：挂二进制、挂记忆库、一次 <code>mem read</code>。<b>未启用 MCP、Hook、Skill</b>——测的是下限，不是全部接入方式的上限。</p>
 
 <h2><span class="n">03</span>怎么测的</h2>
-<table>
-<tr><th>项</th><th>设置</th></tr>
+<div class="tw"><table>
+<tr><th scope="col">项</th><th scope="col">设置</th></tr>
 <tr><td>容器</td><td><code>smem-eval:1.0</code>（node:22-bookworm-slim），非特权用户，每臂一容器、独立 <code>--tmpfs /tmp</code></td></tr>
 <tr><td>Harness</td><td>Claude Code 2.1.331 / codex-cli 0.172.0 / dsh，模型统一 <code>deepseek-v4.1-flash</code></td></tr>
 <tr><td>条件</td><td><code>smem</code> / <code>agents</code>（指令文件）/ <code>grep</code>（纯搜索）/ <code>none</code>；提示词逐字节相同，只差一句指向</td></tr>
 <tr><td>题目</td><td>合成 16 类共 150 题；真实文档 42 题（7 仓库、144 篇，答案藏在无关段落）</td></tr>
 <tr><td>判分</td><td>确定性字符串匹配：期望 token 全出现、作答不超期望长度 +6、极性检查；<b>无 LLM 裁判</b>；超时按答错（ITT）</td></tr>
 <tr><td>统计</td><td>Wilson 区间、精确 McNemar；多轮按 ≥2/3 或 ≥4/6 合并判定后再检验</td></tr>
-</table>
+</table></div>
 
 <h2><span class="n">04</span>结果</h2>
 <p class="sub">主表：合成语料、3 个 harness、正式口径 n=147。CI 与全量口径见 <code>stats.json</code>。</p>
-<table>
-<tr><th>Harness</th><th class="num">无记忆</th><th class="num">AGENTS.md</th><th class="num">SMem</th><th class="num">配对（smem / none）</th><th class="num">提升</th></tr>
+<div class="tw"><table>
+<tr><th scope="col">Harness</th><th scope="col" class="num">无记忆</th><th scope="col" class="num">AGENTS.md</th><th scope="col" class="num">SMem</th><th scope="col" class="num">配对（smem / none）</th><th scope="col" class="num">提升</th></tr>
 <tr><td>Claude Code</td><td class="num">11.6%</td><td class="num">99.3%</td><td class="num">93.2%</td><td class='num'>121/0</td><td class='num up'>+81.6</td></tr><tr><td>Codex CLI</td><td class="num">10.9%</td><td class="num">100.0%</td><td class="num">98.0%</td><td class='num'>130/1</td><td class='num up'>+87.1</td></tr><tr><td>DSH</td><td class="num">11.6%</td><td class="num">100.0%</td><td class="num">97.3%</td><td class='num'>127/0</td><td class='num up'>+85.7</td></tr>
-</table>
+</table></div>
 
 <p class="sub">换成真实文档、换 harness、放大语料，结论是否还在：</p>
-<table>
-<tr><th>轮次</th><th>语料</th><th class="num">无记忆</th><th class="num">SMem</th><th class="num">AGENTS.md</th><th class="num">配置</th></tr>
+<div class="tw"><table>
+<tr><th scope="col">轮次</th><th scope="col">语料</th><th scope="col" class="num">无记忆</th><th scope="col" class="num">SMem</th><th scope="col" class="num">AGENTS.md</th><th scope="col" class="num">配置</th></tr>
 <tr><td>合成笔记</td><td class='dim'>370 篇反写笔记</td><td class="num">11.6%</td><td class="num">93.2%</td><td class="num dim">—</td><td class='num dim'>3 harness × 150 题</td></tr><tr><td>真实文档</td><td class='dim'>144 篇 / 7 仓库</td><td class="num">82.5%</td><td class="num">99.2%</td><td class="num">100.0%</td><td class='num dim'>4 臂 × 6 轮</td></tr><tr><td>真实文档 · dsh</td><td class='dim'>同上语料</td><td class="num">72.4%</td><td class="num">99.2%</td><td class="num">99.2%</td><td class='num dim'>3 臂 × 3 轮</td></tr><tr><td>真实文档 · codex</td><td class='dim'>同上语料</td><td class="num">48.8%</td><td class="num">98.4%</td><td class="num">100.0%</td><td class='num dim'>3 臂 × 3 轮</td></tr><tr><td>1271 篇打散</td><td class='dim'>5.6 MB</td><td class="num">82.1%</td><td class="num">100.0%</td><td class="num">100.0%</td><td class='num dim'>5 臂 × 3 轮</td></tr><tr><td>1271 篇顺序</td><td class='dim'>5.6 MB</td><td class="num">85.4%</td><td class="num">100.0%</td><td class="num">100.0%</td><td class='num dim'>3 臂 × 3 轮</td></tr>
-</table>
+</table></div>
 
 <h2><span class="n">05</span>为什么说功劳不在检索</h2>
 <div class="note">
@@ -208,10 +213,10 @@ pre code{background:none;border:0;padding:0;color:inherit}
 <h2><span class="n">06</span>两个机制实验</h2>
 <p><b>codex 一开始出现了 9 个百分点差距，是我的配置错了。</b>codex 默认把项目指令截断在 32 KiB，而这批 <code>AGENTS.md</code> 有 107–301 KB。用一个 307 KB、末行埋标记的探针确认：claude 和 dsh 答得出，codex 答不出。放开 <code>project_doc_max_bytes</code> 重跑，<code>AGENTS.md</code> 从 89.4% 变成 100.0%，差距消失。<b>这条对所有「把文档塞进指令文件」的方案都成立。</b></p>
 <p><b>规模上去以后，纯文本搜索的瓶颈不是速度。</b>把语料复制 1/10/50 倍：</p>
-<table>
-<tr><th class="num">倍数</th><th class="num">文档数</th><th class="num">语料</th><th class="num">grep 扫描</th><th class="num">命中字节</th><th class="num">索引查询</th></tr>
+<div class="tw"><table>
+<tr><th scope="col" class="num">倍数</th><th scope="col" class="num">文档数</th><th scope="col" class="num">语料</th><th scope="col" class="num">grep 扫描</th><th scope="col" class="num">命中字节</th><th scope="col" class="num">索引查询</th></tr>
 <tr><td class='num'>1x</td><td class='num'>1,556</td><td class='num'>5.6 MB</td><td class='num'>0.04 s</td><td class='num'>0.3 MB</td><td class='num'>0.00 s</td></tr><tr><td class='num'>10x</td><td class='num'>15,560</td><td class='num'>56.3 MB</td><td class='num'>0.36 s</td><td class='num'>3.1 MB</td><td class='num'>0.00 s</td></tr><tr><td class='num'>50x</td><td class='num'>77,800</td><td class='num'>281.4 MB</td><td class='num'>1.70 s</td><td class='num'>15.4 MB</td><td class='num'>0.00 s</td></tr>
-</table>
+</table></div>
 <p class="sub">77,800 篇时扫描只要 1.70 秒——<b>grep 没有变慢</b>。炸掉的是它交给模型的量：0.3 → 3.1 → 15.4 MB 线性增长。
 <i>这是机制外推，不是十万级端到端实测。</i></p>
 
@@ -234,4 +239,4 @@ python3 code/analyze_real2.py --data data/real2   # 重算统计
 本页由 <code>gen_report.py</code> 从原始记录重算生成。字体走 Google Fonts，取不到时回落到系统字体，不影响阅读。<br>
 评测对象 <a href="https://github.com/evepupil/SMem">evepupil/SMem</a> v2.0.0 与本次评测无关联。
 </div>
-</div></body></html>
+</main></body></html>
