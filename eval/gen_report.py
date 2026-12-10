@@ -29,6 +29,25 @@ MAIN = {k: v["acc"] for k, v in S["clean"].items()}
 AG = S.get("agents", {})
 
 
+def harness_version():
+    """镜像钉的 Claude Code 版本，从 Dockerfile 的 ARG 取。
+
+    这行字原先在 docs、stats 和本文件里各写一遍，其中两处写成了 2.1.332，
+    而产出数据的镜像是 2.1.331。取不到就报 unknown，不猜。
+    """
+    try:
+        with open(os.path.join(ROOT, "docker", "Dockerfile"), encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("ARG CLAUDE_VERSION="):
+                    return line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return "unknown"
+
+
+CC_VERSION = harness_version()
+
+
 def count_runs():
     """数 jsonl 行数，别把总次数写死。"""
     total = 0
@@ -292,7 +311,7 @@ HTML = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <table>
 <tr><th>项</th><th>设置</th></tr>
 <tr><td>容器</td><td><code>smem-eval:1.0</code>（node:22-bookworm-slim），非特权用户，每臂一容器、独立 <code>--tmpfs /tmp</code></td></tr>
-<tr><td>Harness</td><td>Claude Code 2.1.331 / codex-cli 0.172.0 / dsh，模型统一 <code>deepseek-v4.1-flash</code></td></tr>
+<tr><td>Harness</td><td>Claude Code {CC_VERSION} / codex-cli 0.172.0 / dsh，模型统一 <code>deepseek-v4.1-flash</code></td></tr>
 <tr><td>条件</td><td><code>smem</code> / <code>agents</code>（指令文件）/ <code>grep</code>（纯搜索）/ <code>none</code>；提示词逐字节相同，只差一句指向</td></tr>
 <tr><td>题目</td><td>合成 {cats} 类共 150 题；真实文档 42 题（7 仓库、{r2_docs} 篇，答案藏在无关段落）</td></tr>
 <tr><td>判分</td><td>确定性字符串匹配：期望 token 全出现、作答不超期望长度 +6、极性检查；<b>无 LLM 裁判</b>；超时按答错（ITT）</td></tr>
