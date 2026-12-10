@@ -139,12 +139,12 @@ python3 code/run_v5.py --h claude --cond smem --ids-file ids.txt --out out.jsonl
 
 ### 发布版本冻结
 
-本包已纳入 git。发布快照 `v1.0-eval` 之后，数据上加了 dsh 与 codex 两个 harness 的轮次、1271 篇语料的 grep 臂与全部补跑记录，代码上加了 `code/retry_failed.sh`、`code/probe_tail.py`、`code/scale_cost.py` 与 `code/grader_sensitivity.py`。当前 `git ls-files` 是 855。
+本包已纳入 git。发布快照 `v1.0-eval` 之后，数据上加了 dsh 与 codex 两个 harness 的轮次、1271 篇语料的 grep 臂与全部补跑记录，代码上加了 `code/retry_failed.sh`、`code/probe_tail.py`、`code/scale_cost.py` 与 `code/grader_sensitivity.py`。冻结时 `git ls-files` 为 837；这个数会随提交变化，核对以命令输出为准。
 
 ```bash
-git describe --tags        # v1.0-eval-25-g34ef484（标签之后仍有提交）
-git rev-parse v1.0-eval^{commit}
-git ls-files | wc -l       # 855
+git describe --tags        # 形如 v1.0-eval-95-g9961190（标签之后仍有提交）
+git rev-parse v1.0-eval^{commit}   # 53f7cc29317abb3f059ab8afe7c6cc01ec891859
+git ls-files | wc -l       # 837，随提交变化
 ```
 
 `git status --short` 应为空。若不为空，说明包在冻结后被改动，两份 MANIFEST 都需要重新生成。
