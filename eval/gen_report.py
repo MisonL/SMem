@@ -226,9 +226,9 @@ pre code{background:none;border:0;padding:0;color:inherit}
 HTML = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SMem 实测报告 · 跨 Agent 记忆底座</title>
-<meta name="description" content="对 evepupil/SMem v2.0.0 的第三方评测：3 个 harness、5 个语料、4,122 次运行。结论：记忆让正确率提高 15-27 个百分点，但增益来自「文档能被读到」，不来自 SMem 特有的检索。">
+<meta name="description" content="对 evepupil/SMem v2.0.0 的第三方评测：3 个 harness、5 个语料、{format(RUNS, ",")} 次运行。结论：记忆让正确率提高 15-27 个百分点，但增益来自「文档能被读到」，不来自 SMem 特有的检索。">
 <meta property="og:title" content="SMem 实测报告">
-<meta property="og:description" content="3 个 harness、5 个语料、4,122 次运行。结论对 SMem 不完全有利，如实发布。">
+<meta property="og:description" content="3 个 harness、5 个语料、{format(RUNS, ",")} 次运行。结论对 SMem 不完全有利，如实发布。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">

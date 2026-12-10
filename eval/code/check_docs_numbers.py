@@ -63,6 +63,33 @@ for name, path in (("2 MB 大语料", "data/big/stats.json"),
             pin("docs/experiments.md", "%s %s" % (name, arm), "%.1f" % val)
 
 
+# 有两类散文数字既不由 stats.json 推出，也没人盯着：总运行次数（来自 jsonl
+# 行数）和清单条数（来自清单行数）。数据一变它们就静默过期，所以这里各算一遍
+# 再钉住。运行次数的口径必须跟 gen_report.py 完全一致（排除 retry*）。
+def _count_runs():
+    import glob
+    total = 0
+    for pat in ("data/*.jsonl", "data/scale/*.jsonl", "data/real2/rep*/*.jsonl",
+                "data/real_x/rep*/*.jsonl", "data/shuf/rep*/*.jsonl",
+                "data/big/rep*/*.jsonl"):
+        for f in glob.glob(os.path.join(ROOT, pat)):
+            if "retry" in os.path.basename(f):
+                continue
+            with open(f, encoding="utf-8") as fh:
+                total += sum(1 for _ in fh)
+    return total
+
+
+# 仓库布局的入口文档在 eval/README.md，评测包里就是根目录 README.md。
+entry = "eval/README.md" if os.path.exists(os.path.join(ROOT, "eval", "README.md")) else "README.md"
+pin(entry, "总运行次数", "%s 次模型运行" % "{:,}".format(_count_runs()))
+
+_mani = os.path.join(ROOT, "data", "MANIFEST.sha256")
+if os.path.exists(_mani):
+    _n = sum(1 for line in open(_mani, encoding="utf-8") if line.strip())
+    pin("docs/reproduce.md", "清单条数", "期望 %d 项全部 OK" % _n)
+
+
 def main():
     bad = []
     for path, label, text in CHECKS:
