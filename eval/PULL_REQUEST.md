@@ -40,6 +40,9 @@ cd eval
 - **SMem 二进制**：上游 `go build` 即可，不带 5.5 MB 构建产物。
 - **仓库快照**：28 个仓库的只读副本，体积原因不入库。
 - **模型网关配置**：用环境变量注入，配置模板里的地址已改成占位符。
+- **codex 二进制**：0.172.0 的 `codex` 与 `codex-code-mode-host` 不在公网 registry 上，
+  也不随包分发。镜像缺它们也能构建成功，只是 codex 臂不可用；要复现 codex 臂，
+  把两个文件放进 `eval/docker/ctx/` 再 `docker build`。
 
 ## 已知局限（摘要）
 
