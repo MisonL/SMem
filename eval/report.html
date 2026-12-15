@@ -101,6 +101,11 @@ button{color:inherit;background:0 0;border:0;border-radius:0;margin:0;padding:0;
 @media(min-width:1024px){.logo-link{grid-column:1/3}
   .main-nav{display:flex;gap:var(--s3);grid-column:3/9;grid-row:1;align-items:center}
   .header-actions{grid-column:9/13}}
+.main-nav a{position:relative}
+.main-nav a:after{content:"";position:absolute;left:0;right:0;bottom:1px;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:0}
+.main-nav a:hover:after,.main-nav a:focus-visible:after{transform:scaleX(1);
+  transition:transform .18s steps(6,end)}
 .menu-overlay{display:none;z-index:90;background:var(--sodium);color:var(--ink);
   padding-bottom:var(--s6);flex-direction:column;position:fixed;inset:0;overflow-y:auto;
   overscroll-behavior:contain}
@@ -123,9 +128,20 @@ html.menu-open{overflow:hidden}
 .menu-btn-wrap{justify-self:end;grid-column:-2/-1;display:flex;align-items:center}
 @media(min-width:1024px){.menu-btn-wrap{display:none}}
 .btn-outline{display:inline-flex;align-items:center;height:38px;padding:0 16px;
-  border:1px solid currentColor;font-weight:600}
+  border:1px solid currentColor;font-weight:600;
+  transition:background-color .14s,color .14s,border-color .14s}
+.btn-outline:hover{background:var(--ink);color:var(--sodium);border-color:var(--ink)}
+[data-surface=ink] .btn-outline:hover{background:var(--sodium);color:var(--ink);
+  border-color:var(--sodium)}
 .btn-primary{display:inline-flex;align-items:center;height:38px;padding:0 16px;
-  background:var(--ink);color:var(--sodium);font-weight:600}
+  background:var(--ink);color:var(--sodium);font-weight:600;
+  position:relative;overflow:hidden}
+.btn-primary:before{content:"";position:absolute;inset:0;z-index:0;background:var(--blue);
+  transform:scaleX(0);transform-origin:0}
+.btn-primary:hover:before{transition:transform .22s steps(6,end);transform:scaleX(1)}
+.btn-primary:hover{color:var(--paper)}
+.btn-primary>span{position:relative;z-index:1}
+.btn-primary:active{transform:translateY(1px)}
 .hero-cta-col .btn-outline,.hero-cta-col .btn-primary{height:46px;padding:0 20px}
 [data-surface=ink] .btn-primary{background:var(--sodium);color:var(--ink)}
 
@@ -142,7 +158,8 @@ html.menu-open{overflow:hidden}
 @media(min-width:1024px){.hero-top-meta{grid-column:1/7}.hero-top-date{grid-column:9/13}}
 .repo-link{border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);
   white-space:nowrap;align-items:center;gap:8px;padding:8px 14px;font-weight:600;
-  display:inline-flex}
+  display:inline-flex;transition:background-color .14s,color .14s}
+.repo-link:hover{background:var(--ink);color:var(--sodium)}
 .hero-display-wrap{margin-top:var(--s5)}
 .hero-pixel{width:100%;height:auto;max-height:min(40vw,420px);display:block}
 .hero-sub-row{margin-top:var(--s3);align-items:center;row-gap:var(--s2)}
@@ -154,9 +171,10 @@ html.menu-open{overflow:hidden}
 [data-surface=ink] .cmd-inline{border-color:var(--sodium);background:var(--ink);color:var(--sodium)}
 @media(min-width:768px){.hero-caption{grid-column:1/5}.cmd-strip{grid-column:5/13;
   justify-content:flex-end;margin-top:0}}
+.hero-bottom-row{margin-top:var(--s6);align-items:end;row-gap:var(--s4)}
 .hero-cta-col{display:flex;gap:var(--s3);flex-wrap:wrap;grid-column:1/-1;align-items:center}
-.hero-split-wrap{grid-column:1/-1;margin-top:var(--s6)}
-@media(min-width:1024px){.hero-cta-col{grid-column:1/5}.hero-split-wrap{grid-column:6/13;margin-top:0}}
+.hero-split-wrap{grid-column:1/-1}
+@media(min-width:1024px){.hero-cta-col{grid-column:1/5}.hero-split-wrap{grid-column:6/13}}
 .split-line{flex-direction:column;margin-bottom:4px;display:flex}
 @media(min-width:768px){.split-line{justify-content:space-between;align-items:baseline;
   gap:var(--s4);flex-direction:row}.split-line .frag-right{text-align:right}
@@ -257,7 +275,8 @@ pre code{background:none;border:0;padding:0;color:inherit}
 @media(min-width:1024px){.footer-honesty{grid-column:1/9}.footer-ver{text-align:right;grid-column:10/13}}
 
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;
-  animation-duration:.01ms!important;animation-iteration-count:1!important}}
+  animation-duration:.01ms!important;animation-iteration-count:1!important}
+  .btn-primary:before,.main-nav a:after{transition:none!important}}
 @media print{body{background:#fff}section{break-inside:avoid}}
 </style></head><body data-surface="sodium">
 <a class="skip-link" href="#main">跳到正文</a>
@@ -268,9 +287,9 @@ pre code{background:none;border:0;padding:0;color:inherit}
       <a href="#s01">(结论)</a><a href="#s03">(怎么测的)</a><a href="#s04">(结果)</a>
       <a href="#s05">(功劳归属)</a><a href="#s08">(复现)</a>
     </nav>
-    <div class="header-actions t-micro">
+    <div class="header-actions t-small">
       <a class="btn-outline" href="https://github.com/evepupil/SMem/pull/1">PR #1</a>
-      <a class="btn-primary" href="#s08">复现实验</a>
+      <a class="btn-primary" href="#s08"><span>复现实验</span></a>
       <div class="menu-btn-wrap">
         <button type="button" class="menu-btn t-micro" id="menu-open-btn"
                 aria-expanded="false" aria-controls="menu">(菜单)</button>
@@ -311,18 +330,18 @@ pre code{background:none;border:0;padding:0;color:inherit}
       </a>
     </div>
   </div>
-  <div class="grid hero-display-wrap" style="padding-inline:0">
-    <div class="col-full"><svg class="hero-pixel" viewBox="0 0 160 36" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="25" height="4.04" fill="var(--ink)"/><rect x="0" y="4" width="35" height="4.04" fill="var(--ink)"/><rect x="0" y="8" width="10" height="4.04" fill="var(--ink)"/><rect x="5" y="12" width="25" height="4.04" fill="var(--blue)"/><rect x="10" y="16" width="25" height="4.04" fill="var(--ink)"/><rect x="25" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="0" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="25" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="0" y="28" width="35" height="4.04" fill="var(--ink)"/><rect x="5" y="32" width="25" height="4.04" fill="var(--ink)"/><rect x="40" y="0" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="0" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="4" width="15" height="4.04" fill="var(--ink)"/><rect x="60" y="4" width="15" height="4.04" fill="var(--ink)"/><rect x="40" y="8" width="35" height="4.04" fill="var(--ink)"/><rect x="40" y="12" width="10" height="4.04" fill="var(--ink)"/><rect x="55" y="12" width="5" height="4.04" fill="var(--ink)"/><rect x="65" y="12" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="16" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="16" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="20" width="10" height="4.04" fill="var(--green)"/><rect x="40" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="28" width="10" height="4.04" fill="var(--pink)"/><rect x="65" y="28" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="32" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="32" width="10" height="4.04" fill="var(--ink)"/><rect x="80" y="0" width="35" height="4.04" fill="var(--ink)"/><rect x="80" y="4" width="35" height="4.04" fill="var(--ink)"/><rect x="80" y="8" width="10" height="4.04" fill="var(--ink)"/><rect x="80" y="12" width="30" height="4.04" fill="var(--ink)"/><rect x="80" y="16" width="30" height="4.04" fill="var(--ink)"/><rect x="80" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="80" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="80" y="28" width="35" height="4.04" fill="var(--ink)"/><rect x="80" y="32" width="35" height="4.04" fill="var(--ink)"/><rect x="120" y="0" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="0" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="4" width="15" height="4.04" fill="var(--ink)"/><rect x="140" y="4" width="15" height="4.04" fill="var(--ink)"/><rect x="120" y="8" width="35" height="4.04" fill="var(--ink)"/><rect x="120" y="12" width="10" height="4.04" fill="var(--ink)"/><rect x="135" y="12" width="5" height="4.04" fill="var(--ink)"/><rect x="145" y="12" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="16" width="10" height="4.04" fill="var(--lavender)"/><rect x="145" y="16" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="28" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="28" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="32" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="32" width="10" height="4.04" fill="var(--ink)"/></svg></div>
-  </div>
-  <div class="grid hero-sub-row" style="padding-inline:0">
-    <p class="hero-caption t-micro">(被测对象 SMem · 3 harness × 5 语料 · 全部原始记录随包)</p>
-    <div class="cmd-strip">
-      <span class="cmd-inline">$ ./verify.sh&nbsp;&nbsp;# 七步校验，逐字节复现本页</span>
+  <figure class="hero-display-wrap">
+    <div><svg class="hero-pixel" viewBox="0 0 160 36" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="25" height="4.04" fill="var(--ink)"/><rect x="0" y="4" width="35" height="4.04" fill="var(--ink)"/><rect x="0" y="8" width="10" height="4.04" fill="var(--ink)"/><rect x="5" y="12" width="25" height="4.04" fill="var(--blue)"/><rect x="10" y="16" width="25" height="4.04" fill="var(--ink)"/><rect x="25" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="0" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="25" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="0" y="28" width="35" height="4.04" fill="var(--ink)"/><rect x="5" y="32" width="25" height="4.04" fill="var(--ink)"/><rect x="40" y="0" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="0" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="4" width="15" height="4.04" fill="var(--ink)"/><rect x="60" y="4" width="15" height="4.04" fill="var(--ink)"/><rect x="40" y="8" width="35" height="4.04" fill="var(--ink)"/><rect x="40" y="12" width="10" height="4.04" fill="var(--ink)"/><rect x="55" y="12" width="5" height="4.04" fill="var(--ink)"/><rect x="65" y="12" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="16" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="16" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="20" width="10" height="4.04" fill="var(--green)"/><rect x="40" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="28" width="10" height="4.04" fill="var(--pink)"/><rect x="65" y="28" width="10" height="4.04" fill="var(--ink)"/><rect x="40" y="32" width="10" height="4.04" fill="var(--ink)"/><rect x="65" y="32" width="10" height="4.04" fill="var(--ink)"/><rect x="80" y="0" width="35" height="4.04" fill="var(--ink)"/><rect x="80" y="4" width="35" height="4.04" fill="var(--ink)"/><rect x="80" y="8" width="10" height="4.04" fill="var(--ink)"/><rect x="80" y="12" width="30" height="4.04" fill="var(--ink)"/><rect x="80" y="16" width="30" height="4.04" fill="var(--ink)"/><rect x="80" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="80" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="80" y="28" width="35" height="4.04" fill="var(--ink)"/><rect x="80" y="32" width="35" height="4.04" fill="var(--ink)"/><rect x="120" y="0" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="0" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="4" width="15" height="4.04" fill="var(--ink)"/><rect x="140" y="4" width="15" height="4.04" fill="var(--ink)"/><rect x="120" y="8" width="35" height="4.04" fill="var(--ink)"/><rect x="120" y="12" width="10" height="4.04" fill="var(--ink)"/><rect x="135" y="12" width="5" height="4.04" fill="var(--ink)"/><rect x="145" y="12" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="16" width="10" height="4.04" fill="var(--lavender)"/><rect x="145" y="16" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="20" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="24" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="28" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="28" width="10" height="4.04" fill="var(--ink)"/><rect x="120" y="32" width="10" height="4.04" fill="var(--ink)"/><rect x="145" y="32" width="10" height="4.04" fill="var(--ink)"/></svg></div>
+    <div class="grid hero-sub-row" style="padding-inline:0">
+      <figcaption class="hero-caption t-micro">(被测对象 SMem · 3 harness × 5 语料 · 全部原始记录随包)</figcaption>
+      <div class="cmd-strip">
+        <span class="cmd-inline">$ ./verify.sh&nbsp;&nbsp;# 七步校验，逐字节复现本页</span>
+      </div>
     </div>
-  </div>
-  <div class="grid" style="padding-inline:0">
+  </figure>
+  <div class="grid hero-bottom-row" style="padding-inline:0">
     <div class="hero-cta-col t-small">
-      <a class="btn-primary" href="#s01">看结论</a>
+      <a class="btn-primary" href="#s01"><span>看结论</span></a>
       <a class="btn-outline" href="https://github.com/evepupil/SMem/pull/1">查看 PR #1</a>
     </div>
     <div class="hero-split-wrap t-lead">
